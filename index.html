@@ -38,10 +38,17 @@
   .navb{flex:1;padding:10px;border-radius:10px;border:0;background:transparent;color:var(--mut);font-size:15px;font-weight:600;text-align:center;text-decoration:none}
   .navb.on{background:var(--bg);color:var(--txt)}
 
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tab{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);
-    color:var(--mut);font-size:16px;font-weight:600;text-align:center}
-  .tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  /* Selector de día: un día por vez a todo el ancho; el nombre se desliza al cambiar */
+  .days{display:flex;align-items:center;background:var(--acc);border-radius:12px;color:#fff}
+  .tab{flex:none;width:48px;height:48px;border:0;background:transparent;color:#fff;font-size:26px;line-height:1}
+  .tab:disabled{opacity:.35;cursor:default}
+  .daywin{flex:1;overflow:hidden}
+  .daytrack{display:flex;width:200%}
+  .daytrack span{width:50%;text-align:center;font-size:17px;font-weight:700}
+  @media (prefers-reduced-motion:no-preference){.days.ready .daytrack{transition:transform .48s cubic-bezier(.16,1,.3,1)}}
+  .dots{display:flex;justify-content:center;gap:6px;margin:8px 0 12px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--acc)}
   .next{font-size:13px;color:var(--mut);margin:0 0 12px}
   .next b{color:var(--acc)}
   .auto{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--mut)}
@@ -191,10 +198,12 @@
   </nav>
 
   <section id="vTrain">
-    <div class="tabs">
-      <button class="tab" data-day="A">Día A</button>
-      <button class="tab" data-day="B">Día B</button>
+    <div class="days" role="group" aria-label="Día de entrenamiento">
+      <button class="tab" data-day="A" aria-label="Ir al Día A">‹</button>
+      <div class="daywin"><div class="daytrack"><span>Día A</span><span>Día B</span></div></div>
+      <button class="tab" data-day="B" aria-label="Ir al Día B">›</button>
     </div>
+    <div class="dots" aria-hidden="true"><i></i><i></i></div>
     <p class="next" id="next"></p>
 
     <label class="auto"><input type="checkbox" id="auto"> Iniciar descanso al tildar cada serie</label>
@@ -484,7 +493,10 @@ function allDone(){
 
 /* ================= Entrenar ================= */
 function renderTrain(){
-  document.querySelectorAll(".tab").forEach(t=>{ t.classList.toggle("on", t.dataset.day===S.day); t.setAttribute("aria-pressed", t.dataset.day===S.day); });
+  document.querySelectorAll(".tab").forEach(t=>{ t.disabled = t.dataset.day === S.day; });   // la flecha al día actual se apaga
+  $(".daytrack").style.transform = S.day === "B" ? "translateX(-50%)" : "";
+  document.querySelectorAll(".dots i").forEach((d, i)=>d.classList.toggle("on", "AB"[i] === S.day));
+  document.querySelectorAll(".daytrack span").forEach((s, i)=>s.setAttribute("aria-hidden", "AB"[i] !== S.day));   // la que no se ve, no se lee
   const L = S.log[S.log.length-1];
   $("#next").innerHTML = L
     ? `Última sesión: Día ${L.day} (${fdate(L.date)}). Toca: <b>Día ${L.day==="A" ? "B" : "A"}</b>.`
@@ -650,9 +662,27 @@ $("#clear").onclick = ()=>twoStep($("#clear"), "¿Seguro? Tocá de nuevo", ()=>{
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   if(t.dataset.day === S.day) return;
   const dx = t.dataset.day === "B" ? 16 : -16;   // B entra desde la derecha, A desde la izquierda
+  const hadFocus = document.activeElement === t;
   S.day = t.dataset.day; save(); renderTrain();
   enter($("#list"), dx);
+  say(`Día ${S.day}`);
+  if(hadFocus) $(".tab:not(:disabled)").focus();   // la flecha tocada se apagó: el foco pasa a la otra
 });
+// Deslizar con el dedo cambia de día: hacia la izquierda va a B, hacia la derecha vuelve a A.
+let swipe = null;
+$("#vTrain").addEventListener("touchstart", e=>{
+  const t = e.touches[0];
+  swipe = e.touches.length === 1 && !e.target.closest(".wheel, input, textarea")
+    && t.clientX > 24 && t.clientX < innerWidth - 24   // los bordes son del gesto "atrás" del teléfono
+    ? {x: t.clientX, y: t.clientY} : null;
+}, {passive:true});
+$("#vTrain").addEventListener("touchend", e=>{
+  if(!swipe) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  swipe = null;
+  if(Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;   // corto o más vertical que horizontal: es scroll
+  $(`.tab[data-day="${dx < 0 ? "B" : "A"}"]`).click();
+}, {passive:true});
 $("#auto").onchange = ()=>{ S.auto = $("#auto").checked; save(); };
 $("#bw").onchange = ()=>{ S.bwDraft = $("#bw").value; save(); $("#bw").setAttribute("aria-invalid", bwBad()); updateBwHint(); };
 function bwBad(){ const r = $("#bw").value.trim(); return r !== "" && bwVal(num(r)) === null; }
@@ -1043,6 +1073,7 @@ console.assert(JSON.stringify(cleanLog(S.log)) === JSON.stringify(S.log), "La co
 $("#auto").checked = S.auto;
 $("#bw").value = S.bwDraft || "";
 route();
+requestAnimationFrame(()=>$(".days").classList.add("ready"));   // animar el nombre del día solo al cambiarlo, no al abrir
 </script>
 </body>
 </html>
