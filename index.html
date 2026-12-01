@@ -50,20 +50,25 @@
   .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
   .ex.done{border-color:var(--ok)}
   /* Cabecera: [imagen] [título, series, descripción]; cerrada queda solo el título */
-  .ex>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:stretch;margin-bottom:10px;font-weight:400;font-size:14px}
+  .ex>summary{list-style:none;cursor:pointer;position:relative;display:flex;gap:10px;align-items:stretch;margin-bottom:10px;font-weight:400;font-size:14px}
   .ex>summary::-webkit-details-marker{display:none}
-  @media (hover:hover){.ex>summary:hover .info{border-color:var(--mut)} .ex:not([open])>summary:hover .name{color:var(--acc)}}
+  @media (hover:hover){.ex>summary:hover .info{border-color:var(--mut)} .ex.shut>summary:hover .name{color:var(--acc)}}
   .ex>summary:active{opacity:.75}   /* respuesta al toque: el resaltado del teléfono está desactivado */
   .figbox,.info{background:var(--bg);border:1px solid var(--line);border-radius:12px}
   .figbox{flex:none;display:flex;align-items:center;justify-content:center;padding:8px}
-  .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px}
+  .info{flex:1;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;padding:10px 12px}
   .info .note{margin:0}
   .name::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 3px 1px;
     border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .ex:not([open])>summary{margin:0}
-  .ex:not([open]) .name::before{transform:rotate(-45deg);margin-bottom:1px}
-  .ex:not([open]) .figbox,.ex:not([open]) .note{display:none}
-  .ex:not([open]) .info{flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px;background:none;border:0;padding:0}
+  /* .shut = cabecera en modo cerrado (se pone al empezar a cerrar, antes de que la tarjeta termine de cerrarse) */
+  .ex.shut>summary{margin:0}
+  .ex.shut .name::before{transform:rotate(-45deg);margin-bottom:1px}
+  .ex.shut .note{display:none}
+  .ex.shut .figbox{position:absolute;right:0;top:0}   /* queda en su lugar mientras el título la tapa */
+  .ex:not([open]) .figbox{display:none}
+  .ex.shut .info{flex-direction:row;align-items:baseline;gap:8px}
+  .ex.shut .scheme{margin-left:auto}
+  @media (prefers-reduced-motion:no-preference){.name::before{transition:transform .32s cubic-bezier(.16,1,.3,1)}}
   .fig{display:block;height:88px;width:auto;max-width:120px}
   .fig polyline{fill:none;stroke:var(--txt);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
   .fig .far polyline{opacity:.45}
@@ -323,9 +328,38 @@ const bwVal = n => (n >= 20 && n <= 400) ? Math.round(n*10)/10 : null;   // peso
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SMOOTH = REDUCED ? "auto" : "smooth";
 // Entrada corta: solo opacidad y desplazamiento (dx: de qué lado viene). Nada si el teléfono pide menos movimiento.
+const EASE = {duration:320, easing:"cubic-bezier(.16,1,.3,1)"};   // misma curva en toda la app: arranca rápido y frena suave
 function enter(el, dx = 0){
-  if(!REDUCED) el.animate([{opacity:0, transform:`translate(${dx}px,${dx ? 0 : 6}px)`}, {opacity:1, transform:"none"}],
-    {duration:220, easing:"cubic-bezier(.2,.7,.3,1)"});
+  if(!REDUCED) el.animate([{opacity:0, transform:`translate(${dx}px,${dx ? 0 : 6}px)`}, {opacity:1, transform:"none"}], EASE);
+}
+// Abrir o cerrar una tarjeta: el alto cambia de a poco mientras el contenido aparece o se desvanece.
+// El recuadro del título cambia de ancho y alto: al cerrar crece tapando la imagen, al abrir se achica destapándola.
+function toggleCard(card){
+  if(card._busy) return;
+  const opening = !card.open, info = card.querySelector(".info"), fb = card.querySelector(".figbox");
+  const body = [...card.children].slice(1).concat([...card.querySelectorAll(".note")]);
+  const from = card.getBoundingClientRect().height, i0 = info.getBoundingClientRect();
+  const fbH = fb && fb.getBoundingClientRect().height;
+  card._busy = true;
+  card.open = opening; card.classList.toggle("shut", !opening);   // medir cómo queda al final
+  const to = card.getBoundingClientRect().height, i1 = info.getBoundingClientRect();
+  if(!opening){ card.open = true; if(fb) fb.style.height = fbH + "px"; }   // al cerrar, todo sigue visible mientras se achica
+  card.style.overflow = "hidden";
+  const anims = [
+    card.animate({height:[from + "px", to + "px"]}, EASE),
+    info.animate({[opening ? "minWidth" : "maxWidth"]:[i0.width + "px", i1.width + "px"], height:[i0.height + "px", i1.height + "px"]}, EASE),
+    card.querySelector(".scheme").animate({opacity:[0, 1]}, EASE),   // las series cambian de lugar: aparecen en el nuevo
+    ...body.map(el => opening
+      ? el.animate([{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"none"}], EASE)
+      : el.animate([{opacity:1}, {opacity:0, transform:"translateY(-6px)"}], {...EASE, duration:200, fill:"forwards"}))
+  ];
+  if(fb) anims.push(fb.animate({opacity: opening ? [0, 1] : [1, 0]}, {...EASE, fill:"forwards"}));
+  anims[0].finished.catch(()=>{}).then(()=>{
+    if(!opening) card.open = false;
+    anims.forEach(a => a.cancel());
+    if(fb) fb.style.height = "";
+    card.style.overflow = ""; card._busy = false;
+  });
 }
 // Vaciar primero para que el lector de pantalla repita aunque el texto sea el mismo.
 function say(t){ const l=$("#live"); l.textContent=""; setTimeout(()=>{ l.textContent=t.replace(/ ?✓/g,""); },50); }
@@ -412,18 +446,16 @@ function renderTrain(){
     }
 
     const card = document.createElement("details");
-    card.className = "ex" + (all ? " done" : "");
+    card.className = "ex" + (all ? " done" : "") + (S.closed[ex.id] ? " shut" : "");
     card.open = !S.closed[ex.id];
-    // "toggle" también salta al crear la tarjeta: guardar solo si cambió
-    card.ontoggle = ()=>{ if(!!S.closed[ex.id] === !card.open) return; S.closed[ex.id] = !card.open; save(); };
-    // Abrir: el contenido entra. Cerrar: primero se desvanece y recién después se cierra.
+    card.ontoggle = ()=>{
+      if(!card._busy) card.classList.toggle("shut", !card.open);   // durante la animación la maneja toggleCard
+      // "toggle" también salta al crear la tarjeta: guardar solo si cambió
+      if(!!S.closed[ex.id] === !card.open) return; S.closed[ex.id] = !card.open; save();
+    };
     card.addEventListener("click", e=>{
       if(REDUCED || !e.target.closest("summary") || e.target.closest("summary").parentNode !== card) return;
-      const parts = [...card.children].slice(1).concat([...card.querySelectorAll(".figbox,.note")]);
-      if(!card.open) return requestAnimationFrame(()=>parts.forEach(el=>enter(el)));
-      e.preventDefault();
-      const anims = parts.map(el=>el.animate([{opacity:1}, {opacity:0, transform:"translateY(-6px)"}], {duration:140, easing:"ease-in", fill:"forwards"}));
-      Promise.all(anims.map(a=>a.finished.catch(()=>{}))).then(()=>{ card.open = false; anims.forEach(a=>a.cancel()); });
+      e.preventDefault(); toggleCard(card);
     });
     card.innerHTML = `
       <summary><span class="info">
