@@ -110,6 +110,7 @@
     mask-image:linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent)}
   .wheel::-webkit-scrollbar{display:none}
   .wheel.on{overflow-x:auto;border-color:var(--acc)}
+  @media (hover:hover){.wheel:not(.on):hover{border-color:var(--mut)}}   /* indica que se puede tocar */
   .wheel div{flex:none;width:48px;line-height:42px;text-align:center;scroll-snap-align:center;color:var(--txt);
     font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
   .st{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:20px}
@@ -232,6 +233,7 @@
   <button id="bskip">Saltar</button>
 </div>
 <p id="live" class="sr" role="status"></p>
+<p id="wheelHint" class="sr">Tocá para activar y deslizá para cambiar</p>
 
 <script>
 /* ================= Plan ================= */
@@ -395,7 +397,7 @@ const WHEELS = {
   rest: {vals: Array.from({length:40}, (_,i)=>(i+1)*15), show: fmt,   // 0:15 a 10:00, de a 15 s
          get: w => w.dataset.key === "set" ? restSetFor(w.dataset.id) : restFor(w.dataset.id),
          set: (w, v) => { (w.dataset.key === "set" ? S.restSet : S.rest)[w.dataset.id] = v; }},
-  secs: {vals: Array.from({length:35}, (_,i)=>(i+2)*5), show: String,   // 10 a 180 s, de a 5 (plancha)
+  secs: {vals: Array.from({length:35}, (_,i)=>(i+2)*5), show: String, text: v => v + " segundos",   // 10 a 180 s, de a 5 (plancha)
          get: w => +repsVal(ALL[w.dataset.id], +w.dataset.i),
          set: (w, v) => setRep(w.dataset.id, +w.dataset.i, v)}
 };
@@ -403,7 +405,7 @@ const nearest = (vals, v) => vals.reduce((b, x, i) => Math.abs(x - v) < Math.abs
 function wheel(kind, data, label, v){
   const K = WHEELS[kind];
   return `<div class="wheel" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="${K.vals[0]}" aria-valuemax="${K.vals.at(-1)}"
-    aria-valuenow="${v}" aria-valuetext="${K.show(v)}" data-kind="${kind}" ${data}>${K.vals.map(s=>`<div>${K.show(s)}</div>`).join("")}</div>`;
+    aria-valuenow="${v}" aria-valuetext="${(K.text || K.show)(v)}" aria-describedby="wheelHint" data-kind="${kind}" ${data}>${K.vals.map(s=>`<div>${K.show(s)}</div>`).join("")}</div>`;
 }
 // Ubica cada rueda en el valor guardado (con la tarjeta cerrada no se puede: se hace al abrirla).
 function syncWheels(root){
@@ -415,14 +417,14 @@ function bindWheel(w){
     const v = K.vals[Math.max(0, Math.min(K.vals.length-1, Math.round(w.scrollLeft / ITEM)))];
     if(v === K.get(w)) return;
     K.set(w, v); save();
-    w.setAttribute("aria-valuenow", v); w.setAttribute("aria-valuetext", K.show(v));
+    w.setAttribute("aria-valuenow", v); w.setAttribute("aria-valuetext", (K.text || K.show)(v));
   };
   // Bloqueada hasta que la tocás: el primer toque la activa, y se vuelve a bloquear al tocar afuera o tras 3 s sin uso.
   const isOn = () => w.classList.contains("on");
   const outside = e => { if(!w.contains(e.target)) off(); };
   const idle = () => { clearTimeout(w._idle); w._idle = setTimeout(off, 3000); };
   function off(){ w.classList.remove("on"); clearTimeout(w._idle); document.removeEventListener("pointerdown", outside, true); }
-  function on(){ w.classList.add("on"); document.addEventListener("pointerdown", outside, true); idle(); }
+  function on(){ w.classList.add("on"); document.addEventListener("pointerdown", outside, true); idle(); say("Rueda activa, deslizá para cambiar"); }
   w.onscroll = ()=>{ clearTimeout(w._t); w._t = setTimeout(commit, 120); if(isOn()) idle(); };   // guardar cuando deja de girar
   w.onkeydown = e=>{
     if(e.key === "Enter" || e.key === " "){ e.preventDefault(); return isOn() ? off() : on(); }
