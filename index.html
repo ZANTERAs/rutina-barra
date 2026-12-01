@@ -47,14 +47,31 @@
   .auto{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--mut)}
   .auto input{width:22px;height:22px;accent-color:var(--acc)}
 
-  .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
   .ex.done{border-color:var(--ok)}
-  .ex>summary{list-style:none;cursor:pointer}
+  /* Cabecera: [imagen] [título, series, descripción]; cerrada queda solo el título */
+  .ex>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:stretch;margin-bottom:10px;font-weight:400;font-size:14px}
   .ex>summary::-webkit-details-marker{display:none}
-  .ex>summary::before{content:"";flex:none;align-self:center;width:8px;height:8px;margin:0 4px 0 2px;
+  @media (hover:hover){.ex>summary:hover .info{border-color:var(--mut)} .ex:not([open])>summary:hover .name{color:var(--acc)}}
+  .ex>summary:active{opacity:.75}   /* respuesta al toque: el resaltado del teléfono está desactivado */
+  .figbox,.info{background:var(--bg);border:1px solid var(--line);border-radius:12px}
+  .figbox{flex:none;display:flex;align-items:center;justify-content:center;padding:8px}
+  .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px}
+  .info .note{margin:0}
+  .name::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 3px 1px;
     border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .ex:not([open])>summary::before{transform:rotate(-45deg)}
-  .ex>summary .name{flex:1}
+  .ex:not([open])>summary{margin:0}
+  .ex:not([open]) .name::before{transform:rotate(-45deg);margin-bottom:1px}
+  .ex:not([open]) .figbox,.ex:not([open]) .note{display:none}
+  .ex:not([open]) .info{flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px;background:none;border:0;padding:0}
+  .fig{display:block;height:88px;width:auto;max-width:120px}
+  .fig polyline{fill:none;stroke:var(--txt);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  .fig .far polyline{opacity:.45}
+  .fig .hd{fill:var(--txt)}
+  .fig .pl{fill:var(--acc);opacity:.9}
+  .fig .bn{fill:var(--line)}
+  .fig .gr{stroke:var(--line);stroke-width:2}
+  .fig .ar{fill:none;stroke:var(--mut);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
   .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .name{font-size:17px;font-weight:600}
   .scheme{font-size:14px;color:var(--acc);font-weight:600;white-space:nowrap}
@@ -71,7 +88,8 @@
   .wrow input,.srow input{width:76px;padding:10px;border-radius:10px;border:1px solid var(--line);
     background:var(--bg);color:var(--txt);font-size:16px;text-align:center}
   .srow input{width:44px;padding:10px 2px;appearance:textfield;-moz-appearance:textfield}
-  .srow input::-webkit-inner-spin-button,.srow input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .srow input::-webkit-inner-spin-button,.srow input::-webkit-outer-spin-button,
+  .edit input::-webkit-inner-spin-button,.edit input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   .chk{margin-left:auto;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);
     background:transparent;color:var(--mut);font-size:18px;font-weight:700}
   .chk.on{background:var(--ok);border-color:var(--ok);color:#06150e}
@@ -127,11 +145,19 @@
   .hrow:last-child{border-bottom:0}
   .hrow .hx{flex:1;color:var(--txt)}
   .hrow .hx small{display:block;color:var(--mut);font-size:12px}
-  .hrow button{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:13px}
+  .hrow button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:13px}
   textarea{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:13px}
   .bk button{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:15px;font-weight:600}
   .bk p{color:var(--mut);font-size:13px;line-height:1.45;margin:10px 0 0}
   #bkMsg{font-size:13px;color:var(--ok);margin-top:8px}
+  .edit{padding:10px 0 14px;border-bottom:1px solid var(--line)}
+  .edit label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt)}
+  .edit input{width:64px;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);
+    color:var(--txt);font-size:16px;text-align:center}
+  .edit input[data-es]{width:44px;appearance:textfield;-moz-appearance:textfield}
+  .edn{font-size:14px;font-weight:600;margin:12px 0 6px}
+  .edr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .edmsg{color:var(--bad);font-size:13px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -210,6 +236,63 @@ const PLAN = {
 const ALL = {};
 Object.keys(PLAN).forEach(d=>PLAN[d].forEach(e=>{ ALL[e.id]=e; }));
 
+/* ================= Dibujos de técnica ================= */
+// Figura vista de costado, mirando a la derecha. Cada cuadro mide 100 de ancho y el piso está en y=92.
+// h cabeza, s hombro, e codo, w muñeca, p cadera, k rodilla, a tobillo, f punta del pie, b barra (disco).
+const STAND = {h:[45,17], s:[45,26], p:[45,52], k:[45,72], a:[45,92]};
+const FIG = {
+  sent:   [{...STAND, e:[35,38], w:[40,24], b:[41,23]},
+           {h:[54,42], s:[50,50], e:[47,64], w:[45,51], p:[37,72], k:[57,76], a:[45,92], b:[46,48]}],
+  press:  [{...STAND, e:[52,39], w:[51,25], b:[51,22]},
+           {...STAND, e:[46,11], w:[46,-3], b:[46,-5]}],
+  remo:   [{h:[70,30], s:[64,37], e:[61,51], w:[59,65], p:[46,55], k:[56,72], a:[52,92], b:[59,66]},
+           {h:[70,30], s:[64,37], e:[49,39], w:[52,53], p:[46,55], k:[56,72], a:[52,92], b:[52,54]}],
+  hip:    [{h:[18,68], s:[26,73], e:[40,70], w:[54,75], p:[48,86], k:[63,73], a:[70,92], b:[52,79], bench:1},
+           {h:[15,70], s:[24,72], e:[39,69], w:[53,67], p:[50,72], k:[70,72], a:[70,92], b:[52,64], bench:1}],
+  plancha:[{h:[88,72], s:[80,74], e:[80,89], w:[94,89], p:[54,80], k:[35,84], a:[15,88], f:[14,92]}],
+  pm:     [{h:[58,50], s:[50,54], e:[49,69], w:[48,84], p:[26,64], k:[44,72], a:[45,92], b:[48,84]},
+           {...STAND, e:[47,41], w:[49,55], b:[50,56]}],
+  pecho:  [{h:[19,86], s:[28,88], e:[42,90], w:[42,76], p:[54,88], k:[68,74], a:[78,92], b:[42,74]},
+           {h:[19,86], s:[28,88], e:[29,73], w:[31,59], p:[54,88], k:[68,74], a:[78,92], b:[31,57]}],
+  zanc:   [{...STAND, e:[35,38], w:[40,24], b:[41,23]},
+           {h:[44,35], s:[44,44], e:[34,56], w:[39,42], p:[44,70], k:[63,72], a:[63,92], k2:[38,88], a2:[19,86], f2:[24,92], b:[40,41]}],
+  mento:  [{...STAND, e:[47,41], w:[50,55], b:[51,56]},
+           {...STAND, e:[36,17], w:[47,27], b:[48,28]}],
+  curl:   [{...STAND, e:[47,41], w:[50,55], b:[51,56]},
+           {...STAND, e:[47,41], w:[55,30], b:[56,29]}],
+  roll:   [{h:[70,50], s:[63,55], e:[64,70], w:[66,84], p:[42,70], k:[40,89], a:[20,90], f:[14,92], b:[66,84]},
+           {h:[73,69], s:[65,72], e:[77,77], w:[89,84], p:[41,80], k:[25,89], a:[6,90], f:[0,92], b:[89,84]}]
+};
+function pose(P, dx){
+  const line = (...qs) => `<polyline points="${qs.map(q => (q[0]+dx) + "," + q[1]).join(" ")}"/>`;
+  const foot = (a, f) => line(a, f || [a[0]+6, 92]);
+  return (P.b ? `<circle class="pl" cx="${P.b[0]+dx}" cy="${P.b[1]}" r="8"/>` : "") +
+    (P.bench ? `<rect class="bn" x="${2+dx}" y="76" width="26" height="16" rx="2"/>` : "") +
+    (P.k2 ? `<g class="far">${line(P.p, P.k2, P.a2)}${foot(P.a2, P.f2)}</g>` : "") +
+    line(P.s, P.p, P.k, P.a) + foot(P.a, P.f) + line(P.s, P.e, P.w) +
+    `<circle class="hd" cx="${P.h[0]+dx}" cy="${P.h[1]}" r="6"/>`;
+}
+// Caja [izq, der, arriba] de una pose: recortar al dibujo lo hace más grande en el mismo espacio.
+function box(P){
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+  const add = (q, r) => { x0 = Math.min(x0, q[0]-r); x1 = Math.max(x1, q[0]+r); y0 = Math.min(y0, q[1]-r); };
+  for(const k in P) if(Array.isArray(P[k])) add(P[k], k === "b" ? 8 : k === "h" ? 6 : 2);
+  if(!P.f) add([P.a[0]+6, 92], 2);
+  if(P.bench){ x0 = Math.min(x0, 2); x1 = Math.max(x1, 28); }
+  return [x0, x1, y0];
+}
+function figure(e){
+  const f = FIG[e.id];
+  if(!f) return "";
+  const b1 = box(f[0]), b2 = f[1] && box(f[1]);
+  const dx = b2 ? b1[1] + 20 - b2[0] : 0;   // la segunda pose va justo después, con lugar para la flecha
+  const x0 = b1[0] - 2, x1 = (b2 ? b2[1] + dx : b1[1]) + 2, y0 = Math.min(b1[2], b2 ? b2[2] : 1e9) - 2, y1 = 96;
+  return `<svg class="fig" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img"
+    aria-label="${e.name}: ${b2 ? "posición inicial y final" : "posición"}">
+    <line class="gr" x1="${x0}" y1="94" x2="${x1}" y2="94"/>${pose(f[0], 0)}
+    ${b2 ? `<path class="ar" d="M${b1[1]+7},${(y0+y1)/2-6} l6,6 -6,6"/>` + pose(f[1], dx) : ""}</svg>`;
+}
+
 /* ================= Estado ================= */
 const KEY = "rutina-barra-v1";
 let S = {
@@ -235,8 +318,15 @@ function fmt(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String
 function restFor(id){ return S.rest[id] ?? ALL[id].rest; }
 function restSetFor(id){ return S.restSet[id] ?? ALL[id].restSet; }
 const num = v => parseFloat(String(v).replace(",","."));   // acepta "78,5" y "78.5"
+const comma = v => String(v).replace(".",",");              // y muestra con coma
 const bwVal = n => (n >= 20 && n <= 400) ? Math.round(n*10)/10 : null;   // peso corporal válido, o null
-const SMOOTH = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SMOOTH = REDUCED ? "auto" : "smooth";
+// Entrada corta: solo opacidad y desplazamiento (dx: de qué lado viene). Nada si el teléfono pide menos movimiento.
+function enter(el, dx = 0){
+  if(!REDUCED) el.animate([{opacity:0, transform:`translate(${dx}px,${dx ? 0 : 6}px)`}, {opacity:1, transform:"none"}],
+    {duration:220, easing:"cubic-bezier(.2,.7,.3,1)"});
+}
 // Vaciar primero para que el lector de pantalla repita aunque el texto sea el mismo.
 function say(t){ const l=$("#live"); l.textContent=""; setTimeout(()=>{ l.textContent=t.replace(/ ?✓/g,""); },50); }
 // Acciones destructivas: el primer toque pide confirmar, el segundo (dentro de 3 s) ejecuta.
@@ -326,13 +416,24 @@ function renderTrain(){
     card.open = !S.closed[ex.id];
     // "toggle" también salta al crear la tarjeta: guardar solo si cambió
     card.ontoggle = ()=>{ if(!!S.closed[ex.id] === !card.open) return; S.closed[ex.id] = !card.open; save(); };
+    // Abrir: el contenido entra. Cerrar: primero se desvanece y recién después se cierra.
+    card.addEventListener("click", e=>{
+      if(REDUCED || !e.target.closest("summary") || e.target.closest("summary").parentNode !== card) return;
+      const parts = [...card.children].slice(1).concat([...card.querySelectorAll(".figbox,.note")]);
+      if(!card.open) return requestAnimationFrame(()=>parts.forEach(el=>enter(el)));
+      e.preventDefault();
+      const anims = parts.map(el=>el.animate([{opacity:1}, {opacity:0, transform:"translateY(-6px)"}], {duration:140, easing:"ease-in", fill:"forwards"}));
+      Promise.all(anims.map(a=>a.finished.catch(()=>{}))).then(()=>{ card.open = false; anims.forEach(a=>a.cancel()); });
+    });
     card.innerHTML = `
-      <summary class="top"><span class="name">${ex.name}</span><span class="scheme">${ex.sets}×${ex.reps}</span></summary>
-      <div class="note">${ex.note}</div>
+      <summary><span class="info">
+        <span class="name">${ex.name}</span>
+        <span class="scheme">${ex.sets} series · ${ex.reps}${/[a-z]/i.test(ex.reps) ? "" : " reps"}</span>
+        <span class="note">${ex.note}</span></span>${FIG[ex.id] ? `<span class="figbox" aria-hidden="true">${figure(ex)}</span>` : ""}</summary>
       <div class="lastl">${lastLine}</div>
       ${ex.noWeight ? "" : `
       <div class="wrow"><label for="w-${ex.id}">Peso</label>
-        <input id="w-${ex.id}" name="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 20…" value="${String(weightVal(ex)).replace(".",",")}" data-w="${ex.id}">
+        <input id="w-${ex.id}" name="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 20…" value="${comma(weightVal(ex))}" data-w="${ex.id}">
         <span class="u">kg</span></div>`}
       ${rows}
       <div class="rest">
@@ -372,6 +473,7 @@ function renderTrain(){
     arr[i] = !arr[i];
     S.done[S.day][id] = arr;
     save(); renderTrain();
+    $(`.chk[data-ex="${id}"][data-i="${i}"]`).focus({preventScroll:true});   // el redibujo reemplazó el botón
     if(arr[i] && S.auto){
       const n = arr.filter(Boolean).length;
       if(n >= ex.sets) afterExercise(ex);
@@ -383,6 +485,7 @@ function renderTrain(){
     setRep(id, i, (parseInt(inp.value,10) || 0) + (+b.dataset.rs));
     inp.value = S.reps[S.day][id][i];   // setRep ya no deja bajar de 0
     save();
+    say(`Serie ${i+1}: ${inp.value} ${unitOf(ALL[id])}`);
   });
   list.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{
     const id = b.dataset.id;
@@ -391,6 +494,7 @@ function renderTrain(){
     const v = Math.min(600, Math.max(15, cur + (+b.dataset.step)));
     if(isSet) S.restSet[id] = v; else S.rest[id] = v;
     save(); renderTrain();
+    $(`[data-id="${id}"][data-key="${b.dataset.key}"][data-step="${b.dataset.step}"]`).focus({preventScroll:true});
   });
   list.querySelectorAll("[data-fin]").forEach(b=>b.onclick=()=>{
     const ex = ALL[b.dataset.fin];
@@ -401,6 +505,7 @@ function renderTrain(){
     }
     S.done[S.day][ex.id] = Array(ex.sets).fill(true);
     save(); renderTrain();
+    $(`[data-fin="${ex.id}"]`).focus({preventScroll:true});
     afterExercise(ex);
   });
 }
@@ -443,6 +548,8 @@ $("#finish").onclick = ()=>{
   stopRest();
   const day = S.day;
   if(!saveSession()){ flash($("#finish"), "Tildá alguna serie primero"); return; }
+  // Lo guardado pasa al historial: desde ahí sale el peso de la próxima vez (con tus correcciones).
+  for(const id in S.log[S.log.length-1].ex) delete S.weights[id];
   S.done[day] = {}; S.reps[day] = {};
   S.day = day==="A" ? "B" : "A";
   S.bwDraft = ""; $("#bw").value = "";
@@ -452,7 +559,12 @@ $("#finish").onclick = ()=>{
   window.scrollTo({top:0,behavior:SMOOTH});
 };
 $("#clear").onclick = ()=>twoStep($("#clear"), "¿Seguro? Tocá de nuevo", ()=>{ S.done[S.day] = {}; S.reps[S.day] = {}; save(); renderTrain(); });
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{ S.day=t.dataset.day; save(); renderTrain(); });
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  if(t.dataset.day === S.day) return;
+  const dx = t.dataset.day === "B" ? 16 : -16;   // B entra desde la derecha, A desde la izquierda
+  S.day = t.dataset.day; save(); renderTrain();
+  enter($("#list"), dx);
+});
 $("#auto").onchange = ()=>{ S.auto = $("#auto").checked; save(); };
 $("#bw").onchange = ()=>{ S.bwDraft = $("#bw").value; save(); $("#bw").setAttribute("aria-invalid", bwBad()); updateBwHint(); };
 function bwBad(){ const r = $("#bw").value.trim(); return r !== "" && bwVal(num(r)) === null; }
@@ -636,7 +748,55 @@ function cleanLog(raw){
   return out;
 }
 
+/* ================= Editar una sesión del historial ================= */
+let editDate = null;   // fecha (id) de la sesión que se está editando
+let editDraft = {};    // lo que ya escribiste en el editor, por nombre de campo: sobrevive a cada redibujo
+const focusEdit = d => $(`[data-edit="${d}"]`)?.focus();
+addEventListener("beforeunload", e => { if(Object.keys(editDraft).length) e.preventDefault(); });
+// Ejercicios del día más cualquier otro que ya tenga la sesión, para no perderlo al guardar.
+const editList = s => [...PLAN[s.day], ...Object.keys(s.ex).map(id=>ALL[id]).filter(e=>!PLAN[s.day].includes(e))];
+
+function editForm(s){
+  const val = (name, orig) => String(editDraft[name] ?? orig).replace(/"/g, "&quot;");
+  const rows = editList(s).map(e=>{
+    const x = s.ex[e.id] || {sets:[]};
+    const sets = Array.from({length: Math.max(e.sets, x.sets.length)}, (_,i)=>
+      `<input type="number" inputmode="numeric" min="0" autocomplete="off" name="r-${e.id}-${i}" value="${val(`r-${e.id}-${i}`, x.sets[i] ?? "")}" data-es="${e.id}" aria-label="${e.name}, serie ${i+1}">`).join("");
+    return `<div class="edn">${e.name}</div><div class="edr">
+      ${e.noWeight ? "" : `<input type="text" inputmode="decimal" autocomplete="off" name="kg-${e.id}" placeholder="ej. 20…" value="${val(`kg-${e.id}`, x.kg ? comma(x.kg) : "")}" data-ek="${e.id}" aria-label="${e.name}, peso en kg"><span class="u">kg ·</span>`}
+      ${sets}<span class="u">${unitOf(e)}</span></div>`;
+  }).join("");
+  return `<div class="edit" tabindex="-1" role="group" aria-label="Editar sesión del ${fdate(s.date)}">
+    <label>Peso corporal <input type="text" inputmode="decimal" autocomplete="off" name="bw" id="edBw" placeholder="ej. 78,5…" value="${val("bw", s.bw ? comma(s.bw) : "")}"> kg</label>
+    ${rows}
+    <p class="edmsg" id="edMsg" role="status"></p>
+    <button class="btn" id="edSave">Guardar cambios</button>
+    <button class="btn ghost" id="edCancel">Cancelar</button>
+  </div>`;
+}
+
+function saveEdit(){
+  const s = S.log.find(x=>x.date===editDate), ex = {};
+  const err = (t, el)=>{ $("#edMsg").textContent = t; if(el) el.focus(); };
+  editList(s).forEach(e=>{
+    const sets = [...document.querySelectorAll(`[data-es="${e.id}"]`)].map(i=>i.value.trim()).filter(t=>t!=="")
+      .map(t=>Math.max(0, parseInt(t,10) || 0));
+    if(sets.length) ex[e.id] = {kg: e.noWeight ? null : (num($(`[data-ek="${e.id}"]`).value) || 0), sets};
+  });
+  const raw = $("#edBw").value.trim(), bw = bwVal(num(raw));
+  if(raw && !bw) return err("Peso corporal inválido: escribí un número entre 20 y 400 kg, ej. 78,5.", $("#edBw"));
+  if(!Object.keys(ex).length) return err("Dejá al menos una serie. Para eliminar la sesión usá “Borrar”.");
+  s.ex = ex;
+  if(bw) s.bw = bw; else delete s.bw;
+  editDate = null; editDraft = {};
+  if(!save()) alert("No se pudo guardar en este navegador. Antes de cerrar, copiá tus datos desde el Dashboard.");
+  renderDash();
+  focusEdit(s.date);
+  say("Sesión actualizada");
+}
+
 function renderDash(){
+  if(editDate && !S.log.some(s=>s.date===editDate)){ editDate = null; editDraft = {}; }   // la sesión se borró o se restauró otra copia
   const v = $("#vDash");
   let html = "";
   if(!S.log.length){
@@ -673,7 +833,9 @@ function renderDash(){
       const n = Object.keys(s.ex).length;
       html += `<div class="hrow"><div class="hx">${fdate(s.date)} · Día ${s.day}
         <small>${n} ${n===1?"ejercicio":"ejercicios"} · volumen ${nf(sessVol(s))} kg${s.bw>0 ? " · peso " + nf(s.bw) + " kg" : ""}</small></div>
-        <button data-del="${s.date}">Borrar</button></div>`;
+        <button data-edit="${s.date}" aria-label="Editar sesión del ${fdate(s.date)}">Editar</button>
+        <button data-del="${s.date}" aria-label="Borrar sesión del ${fdate(s.date)}">Borrar</button></div>`;
+      if(s.date === editDate) html += editForm(s);
     });
     html += `</div>`;
   }
@@ -692,6 +854,19 @@ function renderDash(){
     S.log = S.log.filter(s=>s.date !== b.dataset.del);
     save(); renderDash();
   }));
+  v.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.edit === editDate) return;
+    if(Object.keys(editDraft).length && !confirm("Tenés cambios sin guardar en otra sesión. ¿Descartarlos?")) return;
+    editDate = b.dataset.edit; editDraft = {}; renderDash();
+    const f = $(".edit");
+    f.focus({preventScroll:true});   // el foco va al formulario, sin abrir el teclado
+    f.scrollIntoView({block:"nearest", behavior:SMOOTH});
+  });
+  if($("#edSave")){
+    $("#edSave").onclick = saveEdit;
+    $("#edCancel").onclick = ()=>{ const d = editDate; editDate = null; editDraft = {}; renderDash(); focusEdit(d); };
+    $(".edit").oninput = e => { if(e.target.name) editDraft[e.target.name] = e.target.value; };
+  }
   const msg = t => { $("#bkMsg").textContent = t; say(t); };
   $("#bkFile").onclick = ()=>{
     const a = document.createElement("a");
@@ -733,7 +908,11 @@ function showView(v){
 }
 // La vista vive en el hash (#dash) para que recargar y "atrás" funcionen.
 const route = ()=>showView(location.hash==="#dash" ? "dash" : "train");
-addEventListener("hashchange", route);
+addEventListener("hashchange", ()=>{
+  route();
+  const dash = location.hash === "#dash";
+  enter(dash ? $("#vDash") : $("#vTrain"), dash ? 16 : -16);   // cada vista entra desde el lado de su pestaña
+});
 
 load();
 // Autocontrol: restaurar una copia (cleanLog) tiene que conservar cada sesión tal cual.
