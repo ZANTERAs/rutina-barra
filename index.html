@@ -103,9 +103,10 @@
   .ex.shut .note{display:none}
   .ex.shut .figbox{position:absolute;right:0;top:0}   /* queda en su lugar mientras el título la tapa */
   .ex:not([open]) .figbox{display:none}
-  .ex.shut .info{flex-direction:row;align-items:baseline;gap:8px}
+  .ex.shut .info{flex-direction:row;align-items:baseline;gap:8px;background:var(--card)}   /* cerrada: una sola celda, sin recuadro adentro */
   .ex.shut .scheme{margin-left:auto}
-  @media (prefers-reduced-motion:no-preference){.ex .name::before{transition:transform .48s cubic-bezier(.16,1,.3,1)}}
+  @media (prefers-reduced-motion:no-preference){.ex .name::before{transition:transform .48s cubic-bezier(.16,1,.3,1)}
+    .ex .info{transition:background-color .48s cubic-bezier(.16,1,.3,1)}}   /* el recuadro del título aparece y se va con un fundido */
   .fig{display:block;height:88px;width:auto;max-width:120px}
   .fig polyline{fill:none;stroke:var(--txt);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
   .fig .far polyline{opacity:.4}
