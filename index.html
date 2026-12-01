@@ -15,6 +15,7 @@
   :root{
     --bg:#0f1115; --card:#1a1d24; --line:#2a2e38; --txt:#eef0f4; --mut:#9097a5;
     --acc:#ff6b35; --ok:#3ecf8e; --bad:#ff6b6b;
+    --acc-bg:#c8481a;   /* naranja para fondos con texto blanco: contraste 4,8 (el de --acc da 2,9) */
     color-scheme:dark;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -39,7 +40,8 @@
   .navb.on{background:var(--bg);color:var(--txt)}
 
   /* Selector de día: un día por vez a todo el ancho; el nombre se desliza al cambiar */
-  .days{display:flex;align-items:center;background:var(--acc);border-radius:12px;color:#fff}
+  .days{display:flex;align-items:center;background:var(--acc-bg);border-radius:12px;color:#fff}
+  .days .tab:focus-visible{outline-color:#fff;outline-offset:-4px}   /* el anillo naranja no se ve sobre la franja */
   .tab{flex:none;width:48px;height:48px;border:0;background:transparent;color:#fff;font-size:26px;line-height:1}
   .tab:disabled{opacity:.35;cursor:default}
   .daywin{flex:1;overflow:hidden}
@@ -121,7 +123,7 @@
   .wheel div{flex:none;width:48px;line-height:42px;text-align:center;scroll-snap-align:center;color:var(--txt);
     font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
   .st{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:20px}
-  .fin{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:16px;font-weight:700}
+  .fin{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:var(--acc-bg);color:#fff;font-size:16px;font-weight:700}
   .ex.done .fin{background:transparent;border:1px solid var(--ok);color:var(--ok)}
 
   .bwrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
