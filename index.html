@@ -327,6 +327,7 @@ const opened = new Set();   // tarjetas abiertas: solo en memoria, al abrir la a
 function load(){
   try{ const r = localStorage.getItem(KEY); if(r) S = Object.assign(S, JSON.parse(r)); }catch(e){}
   if(!Array.isArray(S.log)) S.log = [];
+  delete S.closed;   // dato de una versión anterior que ya no se usa
   ["A","B"].forEach(d=>{ S.done[d]=S.done[d]||{}; S.reps[d]=S.reps[d]||{}; });
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
@@ -359,6 +360,8 @@ function toggleCard(card){
   const from = card.getBoundingClientRect().height, i0 = info.getBoundingClientRect();
   const fbH = fb && fb.getBoundingClientRect().height;
   card._busy = true;
+  const id = card.querySelector("[data-fin]").dataset.fin;
+  if(opening) opened.add(id); else opened.delete(id);   // ya cuenta como cerrada si la lista se redibuja a mitad de animación
   card.open = opening; card.classList.toggle("shut", !opening);   // medir cómo queda al final
   if(opening) syncWheels(card);
   const to = card.getBoundingClientRect().height, i1 = info.getBoundingClientRect();
@@ -411,10 +414,13 @@ function wheel(kind, data, label, v){
 function syncWheels(root){
   root.querySelectorAll(".wheel").forEach(w => { const K = WHEELS[w.dataset.kind]; w.scrollLeft = nearest(K.vals, K.get(w)) * ITEM; });
 }
+// El valor que se ve en el centro de la rueda.
+const wheelVal = w => { const vals = WHEELS[w.dataset.kind].vals; return vals[Math.max(0, Math.min(vals.length-1, Math.round(w.scrollLeft / ITEM)))]; };
 function bindWheel(w){
   const K = WHEELS[w.dataset.kind];
   const commit = ()=>{
-    const v = K.vals[Math.max(0, Math.min(K.vals.length-1, Math.round(w.scrollLeft / ITEM)))];
+    if(!w.isConnected) return;   // la lista se redibujó: esta rueda ya no está (y marcaría 0)
+    const v = wheelVal(w);
     if(v === K.get(w)) return;
     K.set(w, v); save();
     w.setAttribute("aria-valuenow", v); w.setAttribute("aria-valuetext", (K.text || K.show)(v));
@@ -518,7 +524,8 @@ function renderTrain(){
     card.className = "ex" + (all ? " done" : "") + (opened.has(ex.id) ? "" : " shut");
     card.open = opened.has(ex.id);
     card.ontoggle = ()=>{
-      if(!card._busy) card.classList.toggle("shut", !card.open);   // durante la animación la maneja toggleCard
+      if(card._busy) return;   // durante la animación todo lo maneja toggleCard
+      card.classList.toggle("shut", !card.open);
       if(card.open){ opened.add(ex.id); syncWheels(card); } else opened.delete(ex.id);
     };
     card.addEventListener("click", e=>{
@@ -555,8 +562,8 @@ function renderTrain(){
   list.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{
     const id=b.dataset.ex, i=+b.dataset.i;
     const ex = ALL[id];
-    const inp = b.closest(".ex").querySelector(`input[data-rep][data-i="${i}"]`);
-    setRep(id, i, inp ? inp.value : repsVal(ex,i));
+    const card = b.closest(".ex"), inp = card.querySelector(`input[data-rep][data-i="${i}"]`), wh = card.querySelector(`.wheel[data-i="${i}"]`);
+    setRep(id, i, inp ? inp.value : wh ? wheelVal(wh) : repsVal(ex,i));   // lo que se ve, aunque la rueda no haya guardado todavía
     const arr = S.done[S.day][id] || [];
     arr[i] = !arr[i];
     S.done[S.day][id] = arr;
@@ -581,8 +588,8 @@ function renderTrain(){
     const ex = ALL[b.dataset.fin];
     const card = b.closest(".ex");
     for(let i=0;i<ex.sets;i++){
-      const inp = card.querySelector(`input[data-rep][data-i="${i}"]`);
-      setRep(ex.id, i, inp ? inp.value : repsVal(ex,i));
+      const inp = card.querySelector(`input[data-rep][data-i="${i}"]`), wh = card.querySelector(`.wheel[data-i="${i}"]`);
+      setRep(ex.id, i, inp ? inp.value : wh ? wheelVal(wh) : repsVal(ex,i));
     }
     S.done[S.day][ex.id] = Array(ex.sets).fill(true);
     save(); renderTrain();
