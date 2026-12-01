@@ -47,7 +47,8 @@
   .auto{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--mut)}
   .auto input{width:22px;height:22px;accent-color:var(--acc)}
 
-  .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+  .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;
+    contain:layout paint}   /* al animar el alto, el navegador recalcula solo esta tarjeta */
   .ex.done{border-color:var(--ok)}
   /* Cabecera: [imagen] [título, series, descripción]; cerrada queda solo el título */
   .ex>summary{list-style:none;cursor:pointer;position:relative;display:flex;gap:10px;align-items:stretch;margin-bottom:10px;font-weight:400;font-size:14px}
@@ -58,7 +59,7 @@
   .figbox{flex:none;display:flex;align-items:center;justify-content:center;padding:8px}
   .info{flex:1;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;padding:10px 12px}
   .info .note{margin:0}
-  .name::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 3px 1px;
+  .ex .name::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 3px 1px;
     border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
   /* .shut = cabecera en modo cerrado (se pone al empezar a cerrar, antes de que la tarjeta termine de cerrarse) */
   .ex.shut>summary{margin:0}
@@ -68,7 +69,7 @@
   .ex:not([open]) .figbox{display:none}
   .ex.shut .info{flex-direction:row;align-items:baseline;gap:8px}
   .ex.shut .scheme{margin-left:auto}
-  @media (prefers-reduced-motion:no-preference){.name::before{transition:transform .32s cubic-bezier(.16,1,.3,1)}}
+  @media (prefers-reduced-motion:no-preference){.ex .name::before{transition:transform .48s cubic-bezier(.16,1,.3,1)}}
   .fig{display:block;height:88px;width:auto;max-width:120px}
   .fig polyline{fill:none;stroke:var(--txt);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
   .fig .far polyline{opacity:.45}
@@ -85,7 +86,7 @@
   .lastl b{color:var(--txt);font-weight:600}
 
   /* etiqueta | controles | resto: columnas laterales iguales, así los controles quedan centrados y alineados */
-  .wrow,.srow,.rest{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+  .wrow,.srow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
   .mid,.end{display:flex;align-items:center;gap:6px}
   .wrow{margin-bottom:8px;font-size:14px;color:var(--mut)}
   .srow{margin-bottom:8px;font-size:14px;color:var(--mut)}
@@ -99,8 +100,18 @@
     background:transparent;color:var(--mut);font-size:18px;font-weight:700}
   .chk.on{background:var(--ok);border-color:var(--ok);color:#06150e}
 
-  .rest{margin-top:8px;color:var(--mut);font-size:14px}
-  .rest b{min-width:44px;text-align:center;color:var(--txt);font-size:16px;font-variant-numeric:tabular-nums}
+  /* Ruedas horizontales: 3 valores visibles, el del centro es el elegido. 144px = ancho de − número + */
+  .rests{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .rp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+  .wheel{flex:none;display:flex;width:144px;height:44px;padding:0 48px;overflow:hidden;   /* bloqueada hasta que la tocás */
+    scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border:1px solid var(--line);border-radius:12px;
+    background:linear-gradient(90deg, var(--bg) 47px, #262b35 47px 95px, var(--bg) 95px);   /* franja fija del valor elegido */
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+    mask-image:linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent)}
+  .wheel::-webkit-scrollbar{display:none}
+  .wheel.on{overflow-x:auto;border-color:var(--acc)}
+  .wheel div{flex:none;width:48px;line-height:42px;text-align:center;scroll-snap-align:center;color:var(--txt);
+    font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
   .st{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:20px}
   .fin{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:16px;font-weight:700}
   .ex.done .fin{background:transparent;border:1px solid var(--ok);color:var(--ok)}
@@ -155,6 +166,9 @@
   .bk button{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:15px;font-weight:600}
   .bk p{color:var(--mut);font-size:13px;line-height:1.45;margin:10px 0 0}
   #bkMsg{font-size:13px;color:var(--ok);margin-top:8px}
+  .demo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:8px 8px 8px 12px;
+    background:#20242d;border-left:3px solid var(--acc);border-radius:8px;font-size:13px}
+  .demo button{flex:none;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:13px}
   .edit{padding:10px 0 14px;border-bottom:1px solid var(--line)}
   .edit label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt)}
   .edit input{width:64px;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);
@@ -301,10 +315,12 @@ function figure(e){
 /* ================= Estado ================= */
 const KEY = "rutina-barra-v1";
 let S = {
-  day:"A", weights:{}, rest:{}, restSet:{}, auto:true, closed:{},
+  day:"A", weights:{}, rest:{}, restSet:{}, auto:true, demo:[],   // demo: fechas de las sesiones de ejemplo
   done:{A:{},B:{}}, reps:{A:{},B:{}},
   log:[]            // [{date, day, ex:{id:{kg, sets:[reps,...]}}, bw?}]
 };
+
+const opened = new Set();   // tarjetas abiertas: solo en memoria, al abrir la app empiezan todas cerradas
 
 function load(){
   try{ const r = localStorage.getItem(KEY); if(r) S = Object.assign(S, JSON.parse(r)); }catch(e){}
@@ -328,7 +344,7 @@ const bwVal = n => (n >= 20 && n <= 400) ? Math.round(n*10)/10 : null;   // peso
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SMOOTH = REDUCED ? "auto" : "smooth";
 // Entrada corta: solo opacidad y desplazamiento (dx: de qué lado viene). Nada si el teléfono pide menos movimiento.
-const EASE = {duration:320, easing:"cubic-bezier(.16,1,.3,1)"};   // misma curva en toda la app: arranca rápido y frena suave
+const EASE = {duration:480, easing:"cubic-bezier(.16,1,.3,1)"};   // misma curva en toda la app: arranca rápido y frena suave
 function enter(el, dx = 0){
   if(!REDUCED) el.animate([{opacity:0, transform:`translate(${dx}px,${dx ? 0 : 6}px)`}, {opacity:1, transform:"none"}], EASE);
 }
@@ -342,6 +358,7 @@ function toggleCard(card){
   const fbH = fb && fb.getBoundingClientRect().height;
   card._busy = true;
   card.open = opening; card.classList.toggle("shut", !opening);   // medir cómo queda al final
+  if(opening) syncWheels(card);
   const to = card.getBoundingClientRect().height, i1 = info.getBoundingClientRect();
   if(!opening){ card.open = true; if(fb) fb.style.height = fbH + "px"; }   // al cerrar, todo sigue visible mientras se achica
   card.style.overflow = "hidden";
@@ -351,7 +368,7 @@ function toggleCard(card){
     card.querySelector(".scheme").animate({opacity:[0, 1]}, EASE),   // las series cambian de lugar: aparecen en el nuevo
     ...body.map(el => opening
       ? el.animate([{opacity:0, transform:"translateY(6px)"}, {opacity:1, transform:"none"}], EASE)
-      : el.animate([{opacity:1}, {opacity:0, transform:"translateY(-6px)"}], {...EASE, duration:200, fill:"forwards"}))
+      : el.animate([{opacity:1}, {opacity:0, transform:"translateY(-6px)"}], {...EASE, duration:300, fill:"forwards"}))
   ];
   if(fb) anims.push(fb.animate({opacity: opening ? [0, 1] : [1, 0]}, {...EASE, fill:"forwards"}));
   anims[0].finished.catch(()=>{}).then(()=>{
@@ -369,6 +386,55 @@ function twoStep(b, ask, fn){
   if(b.dataset.armed){ delete b.dataset.armed; b.textContent = b.dataset.label; fn(); return; }
   b.dataset.armed = "1"; b.dataset.label = b.textContent; b.textContent = ask; say(ask);
   b._t = setTimeout(()=>{ delete b.dataset.armed; b.textContent = b.dataset.label; }, 3000);
+}
+
+/* ================= Rueda de descanso ================= */
+const ITEM = 48;   // ancho de cada valor de la rueda
+// Cada tipo de rueda: valores posibles, cómo se muestran, y de dónde lee y dónde guarda.
+const WHEELS = {
+  rest: {vals: Array.from({length:40}, (_,i)=>(i+1)*15), show: fmt,   // 0:15 a 10:00, de a 15 s
+         get: w => w.dataset.key === "set" ? restSetFor(w.dataset.id) : restFor(w.dataset.id),
+         set: (w, v) => { (w.dataset.key === "set" ? S.restSet : S.rest)[w.dataset.id] = v; }},
+  secs: {vals: Array.from({length:35}, (_,i)=>(i+2)*5), show: String,   // 10 a 180 s, de a 5 (plancha)
+         get: w => +repsVal(ALL[w.dataset.id], +w.dataset.i),
+         set: (w, v) => setRep(w.dataset.id, +w.dataset.i, v)}
+};
+const nearest = (vals, v) => vals.reduce((b, x, i) => Math.abs(x - v) < Math.abs(vals[b] - v) ? i : b, 0);
+function wheel(kind, data, label, v){
+  const K = WHEELS[kind];
+  return `<div class="wheel" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuemin="${K.vals[0]}" aria-valuemax="${K.vals.at(-1)}"
+    aria-valuenow="${v}" aria-valuetext="${K.show(v)}" data-kind="${kind}" ${data}>${K.vals.map(s=>`<div>${K.show(s)}</div>`).join("")}</div>`;
+}
+// Ubica cada rueda en el valor guardado (con la tarjeta cerrada no se puede: se hace al abrirla).
+function syncWheels(root){
+  root.querySelectorAll(".wheel").forEach(w => { const K = WHEELS[w.dataset.kind]; w.scrollLeft = nearest(K.vals, K.get(w)) * ITEM; });
+}
+function bindWheel(w){
+  const K = WHEELS[w.dataset.kind];
+  const commit = ()=>{
+    const v = K.vals[Math.max(0, Math.min(K.vals.length-1, Math.round(w.scrollLeft / ITEM)))];
+    if(v === K.get(w)) return;
+    K.set(w, v); save();
+    w.setAttribute("aria-valuenow", v); w.setAttribute("aria-valuetext", K.show(v));
+  };
+  // Bloqueada hasta que la tocás: el primer toque la activa, y se vuelve a bloquear al tocar afuera o tras 3 s sin uso.
+  const isOn = () => w.classList.contains("on");
+  const outside = e => { if(!w.contains(e.target)) off(); };
+  const idle = () => { clearTimeout(w._idle); w._idle = setTimeout(off, 3000); };
+  function off(){ w.classList.remove("on"); clearTimeout(w._idle); document.removeEventListener("pointerdown", outside, true); }
+  function on(){ w.classList.add("on"); document.addEventListener("pointerdown", outside, true); idle(); }
+  w.onscroll = ()=>{ clearTimeout(w._t); w._t = setTimeout(commit, 120); if(isOn()) idle(); };   // guardar cuando deja de girar
+  w.onkeydown = e=>{
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); return isOn() ? off() : on(); }
+    const d = {ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1}[e.key];
+    if(d){ e.preventDefault(); if(!isOn()) on(); idle(); w.scrollBy({left:d*ITEM, behavior:SMOOTH}); }
+  };
+  w.onclick = e=>{
+    if(!isOn()) return on();                              // primer toque: solo activa
+    idle();
+    const i = [...w.children].indexOf(e.target); if(i >= 0) w.scrollTo({left:i*ITEM, behavior:SMOOTH});   // tocar un valor lo elige
+  };
+  w.onblur = off;
 }
 
 function hist(id){
@@ -428,16 +494,17 @@ function renderTrain(){
       ? `Última vez (${fdate(l.date)}): <b>${(!ex.noWeight && l.kg) ? nf(l.kg)+" kg · " : ""}${l.sets.join(" / ")} ${u}</b>`
       : `Primera vez: todavía sin registro`;
 
-    let rows = "", step = u==="seg" ? 5 : 1;   // la plancha va de a 5 segundos
+    let rows = "";
     for(let i=0;i<ex.sets;i++){
       rows += `
-        <div class="srow">
-          <label class="sn" for="r-${ex.id}-${i}">Serie ${i+1}</label>
+        <div class="srow">${u === "seg"   // la plancha se elige con rueda, de a 5 segundos
+          ? `<span class="sn">Serie ${i+1}</span>${wheel("secs", `data-id="${ex.id}" data-i="${i}"`, `Serie ${i+1}, segundos`, repsVal(ex,i))}`
+          : `<label class="sn" for="r-${ex.id}-${i}">Serie ${i+1}</label>
           <span class="mid">
-            <button class="st" data-rs="${-step}" aria-label="Menos ${u} en serie ${i+1}">−</button>
+            <button class="st" data-rs="-1" aria-label="Menos ${u} en serie ${i+1}">−</button>
             <input id="r-${ex.id}-${i}" name="reps" type="number" inputmode="numeric" min="0" autocomplete="off" value="${repsVal(ex,i)}" data-rep="${ex.id}" data-i="${i}">
-            <button class="st" data-rs="${step}" aria-label="Más ${u} en serie ${i+1}">+</button>
-          </span>
+            <button class="st" data-rs="1" aria-label="Más ${u} en serie ${i+1}">+</button>
+          </span>`}
           <span class="end">
             <span class="u">${u}</span>
             <button class="chk ${done[i]?"on":""}" data-ex="${ex.id}" data-i="${i}" aria-label="Serie ${i+1} hecha" aria-pressed="${!!done[i]}">✓</button>
@@ -446,12 +513,11 @@ function renderTrain(){
     }
 
     const card = document.createElement("details");
-    card.className = "ex" + (all ? " done" : "") + (S.closed[ex.id] ? " shut" : "");
-    card.open = !S.closed[ex.id];
+    card.className = "ex" + (all ? " done" : "") + (opened.has(ex.id) ? "" : " shut");
+    card.open = opened.has(ex.id);
     card.ontoggle = ()=>{
       if(!card._busy) card.classList.toggle("shut", !card.open);   // durante la animación la maneja toggleCard
-      // "toggle" también salta al crear la tarjeta: guardar solo si cambió
-      if(!!S.closed[ex.id] === !card.open) return; S.closed[ex.id] = !card.open; save();
+      if(card.open){ opened.add(ex.id); syncWheels(card); } else opened.delete(ex.id);
     };
     card.addEventListener("click", e=>{
       if(REDUCED || !e.target.closest("summary") || e.target.closest("summary").parentNode !== card) return;
@@ -468,21 +534,9 @@ function renderTrain(){
         <input id="w-${ex.id}" name="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 20…" value="${comma(weightVal(ex))}" data-w="${ex.id}">
         <span class="u">kg</span></div>`}
       ${rows}
-      <div class="rest">
-        <span>Entre series</span>
-        <span class="mid">
-          <button class="st" data-key="set" data-step="-15" data-id="${ex.id}" aria-label="Menos tiempo entre series">−</button>
-          <b>${fmt(restSetFor(ex.id))}</b>
-          <button class="st" data-key="set" data-step="15" data-id="${ex.id}" aria-label="Más tiempo entre series">+</button>
-        </span>
-      </div>
-      <div class="rest">
-        <span>Entre ejercicios</span>
-        <span class="mid">
-          <button class="st" data-key="ex" data-step="-15" data-id="${ex.id}" aria-label="Menos tiempo entre ejercicios">−</button>
-          <b>${fmt(restFor(ex.id))}</b>
-          <button class="st" data-key="ex" data-step="15" data-id="${ex.id}" aria-label="Más tiempo entre ejercicios">+</button>
-        </span>
+      <div class="rests">
+        <div class="rp"><span>Entre series</span>${wheel("rest", `data-id="${ex.id}" data-key="set"`, "Descanso entre series", restSetFor(ex.id))}</div>
+        <div class="rp"><span>Entre ejercicios</span>${wheel("rest", `data-id="${ex.id}" data-key="ex"`, "Descanso entre ejercicios", restFor(ex.id))}</div>
       </div>
       <button class="fin" data-fin="${ex.id}"><span aria-hidden="true">✓</span> Terminar ejercicio</button>`;
     list.appendChild(card);
@@ -519,15 +573,8 @@ function renderTrain(){
     save();
     say(`Serie ${i+1}: ${inp.value} ${unitOf(ALL[id])}`);
   });
-  list.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{
-    const id = b.dataset.id;
-    const isSet = b.dataset.key === "set";
-    const cur = isSet ? restSetFor(id) : restFor(id);
-    const v = Math.min(600, Math.max(15, cur + (+b.dataset.step)));
-    if(isSet) S.restSet[id] = v; else S.rest[id] = v;
-    save(); renderTrain();
-    $(`[data-id="${id}"][data-key="${b.dataset.key}"][data-step="${b.dataset.step}"]`).focus({preventScroll:true});
-  });
+  list.querySelectorAll(".wheel").forEach(bindWheel);
+  syncWheels(list);
   list.querySelectorAll("[data-fin]").forEach(b=>b.onclick=()=>{
     const ex = ALL[b.dataset.fin];
     const card = b.closest(".ex");
@@ -756,6 +803,30 @@ function exCard(e){
   </div>`;
 }
 
+// Datos de ejemplo: 8 semanas, lunes/miércoles/viernes alternando A y B, progresando como sugiere la app
+// (sube de peso al completar todas las series en el tope del rango y vuelve a arrancar desde el mínimo).
+function demoLog(){
+  const kg = {sent:40, press:25, remo:35, hip:50, pm:60, pecho:35, zanc:20, mento:15, curl:15};
+  const reps = {}, seen = {}, out = [];
+  const day0 = new Date(); day0.setHours(19, 0, 0, 0); day0.setDate(day0.getDate() - 56);
+  for(let d = 0, n = 0; d < 56; d++){
+    const t = new Date(day0); t.setDate(day0.getDate() + d);
+    if(![1,3,5].includes(t.getDay())) continue;
+    const day = n % 2 ? "B" : "A", ex = {};
+    PLAN[day].forEach(e=>{
+      const step = e.unit === "seg" ? 5 : 1, k = seen[e.id] = (seen[e.id] || 0) + 1, r = reps[e.id] ?? e.min;
+      // una vez sí y una vez no, la última serie sale con una repetición menos
+      const sets = Array.from({length:e.sets}, (_,i)=> i === e.sets-1 && k % 2 ? r - step : r);
+      ex[e.id] = {kg: e.noWeight ? null : kg[e.id], sets};
+      if(sets.every(x => x >= e.max)){ if(!e.noWeight){ kg[e.id] += e.inc; reps[e.id] = e.min; } }
+      else reps[e.id] = Math.min(e.max, r + step);
+    });
+    out.push({date: t.toISOString(), day, ex, bw: Math.round((80.4 - n*0.08 + (n % 3)*0.3)*10)/10});
+    n++;
+  }
+  return out;
+}
+
 function cleanLog(raw){
   if(!Array.isArray(raw)) return null;
   const out = [];
@@ -833,8 +904,11 @@ function renderDash(){
   let html = "";
   if(!S.log.length){
     html += `<div class="empty"><b>Todavía no hay entrenamientos guardados.</b><br>
-      Entrená, anotá peso y repeticiones de cada serie y tocá “Terminar y guardar sesión”. Acá vas a ver cuánto mejoraste en peso y repeticiones, y qué conviene hacer en la próxima sesión.</div>`;
+      Entrená, anotá peso y repeticiones de cada serie y tocá “Terminar y guardar sesión”. Acá vas a ver cuánto mejoraste en peso y repeticiones, y qué conviene hacer en la próxima sesión.</div>
+      <button class="btn ghost" id="demoOn">Probar con datos de ejemplo</button>`;
   }else{
+    const demo = S.demo.filter(d=>S.log.some(s=>s.date===d)).length;
+    if(demo) html += `<div class="demo"><span>Estás viendo ${demo} sesiones de ejemplo.</span><button id="demoOff">Quitar datos de ejemplo</button></div>`;
     const now = Date.now(), D = 864e5;
     const win = (a,b)=>S.log.filter(s=>{ const t=new Date(s.date).getTime(); return t>now-b*D && t<=now-a*D; });
     const w1 = win(0,7), w0 = win(7,14);
@@ -899,6 +973,14 @@ function renderDash(){
     $("#edCancel").onclick = ()=>{ const d = editDate; editDate = null; editDraft = {}; renderDash(); focusEdit(d); };
     $(".edit").oninput = e => { if(e.target.name) editDraft[e.target.name] = e.target.value; };
   }
+  if($("#demoOn")) $("#demoOn").onclick = ()=>{
+    S.log = cleanLog(demoLog()); S.demo = S.log.map(s=>s.date);
+    save(); renderDash(); say("Datos de ejemplo cargados");
+  };
+  if($("#demoOff")) $("#demoOff").onclick = ()=>twoStep($("#demoOff"), "¿Seguro? Tocá de nuevo", ()=>{
+    S.log = S.log.filter(s=>!S.demo.includes(s.date)); S.demo = [];   // tus sesiones reales quedan
+    save(); renderDash(); say("Datos de ejemplo quitados");
+  });
   const msg = t => { $("#bkMsg").textContent = t; say(t); };
   $("#bkFile").onclick = ()=>{
     const a = document.createElement("a");
