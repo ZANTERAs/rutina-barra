@@ -4,72 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rutina Barra</title>
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Rutina">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
+  /* ===== Tokens estilo iOS: modo claro (por defecto) y oscuro según el teléfono ===== */
   :root{
-    --bg:#0f1115; --card:#1a1d24; --line:#2a2e38; --txt:#eef0f4; --mut:#9097a5;
-    --acc:#ff6b35; --ok:#3ecf8e; --bad:#ff6b6b;
-    --acc-bg:#c8481a;   /* naranja para fondos con texto blanco: contraste 4,8 (el de --acc da 2,9) */
-    color-scheme:dark;
+    --bg:#F2F2F7; --card:#FFFFFF; --fill:#E5E5EA; --band:#D1D1D6; --line:#C6C6C8;
+    --txt:#000000; --mut:#6E6E73; --ter:#8E8E93;
+    --acc:#007AFF; --ok:#34C759; --warn:#FF9500; --bad:#FF3B30;
+    --acc-bg:#0071E3;    /* azul para fondos con texto blanco: contraste 4,7 (#007AFF da 4,0) */
+    --ok-ink:#1E7B34; --bad-ink:#D70015;   /* verde y rojo para TEXTO en claro: contraste 5,3 y 5,4 (los de iOS dan 2,2 y 3,5) */
+    --seg:#FFFFFF;       /* segmento elegido del control segmentado */
+    --bar:rgba(249,249,249,.8);
+    color-scheme:light dark;
   }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --band:#3A3A3C; --line:#38383A;
+    --txt:#FFFFFF; --mut:#98989D; --ter:#636366;
+    --acc:#0A84FF; --ok:#30D158; --warn:#FF9F0A; --bad:#FF453A;
+    --ok-ink:#30D158; --bad-ink:#FF453A;
+    --seg:#636366;
+    --bar:rgba(28,28,30,.8);
+  }}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* que #bar no tape el campo con foco */
-  html,body{margin:0;background:var(--bg);color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,sans-serif}
+  html,body{margin:0;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",Roboto,sans-serif}
   body{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(130px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
   main{max-width:520px;margin:0 auto}
   [hidden]{display:none!important}
   .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  ::placeholder{color:var(--ter)}
   button,.navb,summary{cursor:pointer}
-  @media (hover:hover){button:hover,.navb:hover{filter:brightness(1.2)}}
-  button:active,.navb:active{filter:brightness(1.35)}
+  /* Hover más marcado que el reposo: oscurece en modo claro, aclara en oscuro */
+  @media (hover:hover){:is(button,.navb,.editbtn,a.btn):hover{filter:brightness(.92)}}
+  @media (hover:hover) and (prefers-color-scheme:dark){:is(button,.navb,.editbtn,a.btn):hover{filter:brightness(1.25)}}
+  button:active,.navb:active{opacity:.7}   /* como iOS: al tocar, el control se atenúa */
+  @media (hover:hover){:is(.wheel:not(.on),input:not([aria-invalid="true"]),textarea,select):hover{border-color:var(--ter)}}
   :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   h1,h2{text-wrap:balance}
-  h1{font-size:22px;margin:4px 0 2px}
-  h2{font-size:17px;margin:22px 0 10px}
-  .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+  h1{font-size:28px;font-weight:700;letter-spacing:.2px;margin:4px 0 2px}   /* título grande */
+  h2{font-size:20px;font-weight:700;margin:24px 0 10px}
+  .sub{color:var(--mut);font-size:15px;margin:0 0 14px}
 
-  .nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px}
-  .navb{flex:1;padding:10px;border-radius:10px;border:0;background:transparent;color:var(--mut);font-size:15px;font-weight:600;text-align:center;text-decoration:none}
-  .navb.on{background:var(--bg);color:var(--txt)}
+  /* Control segmentado (Entrenar / Dashboard) */
+  .nav{display:flex;gap:2px;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:16px}
+  .navb{flex:1;min-height:40px;display:grid;place-items:center;border-radius:8px;color:var(--txt);font-size:15px;font-weight:600;text-decoration:none}
+  .navb.on{background:var(--seg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 
   /* Selector de día: un día por vez a todo el ancho; el nombre se desliza al cambiar */
-  .days{display:flex;align-items:center;background:var(--acc-bg);border-radius:12px;color:#fff}
-  .days .tab:focus-visible{outline-color:#fff;outline-offset:-4px}   /* el anillo naranja no se ve sobre la franja */
-  .tab{flex:none;width:48px;height:48px;border:0;background:transparent;color:#fff;font-size:26px;line-height:1}
-  .tab:disabled{opacity:.35;cursor:default}
+  .days{display:flex;align-items:center;background:var(--card);border-radius:14px;color:var(--txt)}
+  .days .tab:focus-visible{outline-offset:-4px}
+  .tab{flex:none;width:48px;height:48px;border:0;background:transparent;color:var(--acc);font-size:28px;line-height:1}
+  .tab:disabled{opacity:.3;cursor:default}
   .daywin{flex:1;overflow:hidden}
-  .daytrack{display:flex;width:200%}
-  .daytrack span{width:50%;text-align:center;font-size:17px;font-weight:700}
+  .daytrack{display:flex}   /* ancho = cantidad de días × 100%, lo pone renderTrain */
+  .daytrack span{flex:1;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (prefers-reduced-motion:no-preference){.days.ready .daytrack{transition:transform .48s cubic-bezier(.16,1,.3,1)}}
-  .dots{display:flex;justify-content:center;gap:6px;margin:8px 0 12px}
-  .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
-  .dots i.on{background:var(--acc)}
+  .dots{display:flex;justify-content:center;gap:7px;margin:10px 0 12px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--band)}
+  .dots i.on{background:var(--txt)}
   .next{font-size:13px;color:var(--mut);margin:0 0 12px}
   .next b{color:var(--acc)}
-  .auto{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--mut)}
-  .auto input{width:22px;height:22px;accent-color:var(--acc)}
+  .auto{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px;color:var(--mut)}
+  .auto input{width:22px;height:22px;accent-color:var(--ok)}
 
-  .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;
+  /* Tarjetas de ejercicio: superficie agrupada, sin borde (el verde marca la terminada) */
+  .ex{background:var(--card);border:1.5px solid transparent;border-radius:16px;padding:14px;margin:0 0 12px;
     contain:layout paint}   /* al animar el alto, el navegador recalcula solo esta tarjeta */
   .ex.done{border-color:var(--ok)}
-  /* Cabecera: [imagen] [título, series, descripción]; cerrada queda solo el título */
-  .ex>summary{list-style:none;cursor:pointer;position:relative;display:flex;gap:10px;align-items:stretch;margin-bottom:10px;font-weight:400;font-size:14px}
+  /* Cabecera: [título, series, descripción] [imagen]; cerrada queda solo el título */
+  .ex>summary{list-style:none;cursor:pointer;position:relative;display:flex;gap:10px;align-items:stretch;margin-bottom:12px;font-weight:400;font-size:14px}
   .ex>summary::-webkit-details-marker{display:none}
-  @media (hover:hover){.ex>summary:hover .info{border-color:var(--mut)} .ex.shut>summary:hover .name{color:var(--acc)}}
-  .ex>summary:active{opacity:.75}   /* respuesta al toque: el resaltado del teléfono está desactivado */
-  .figbox,.info{background:var(--bg);border:1px solid var(--line);border-radius:12px}
-  .figbox{flex:none;display:flex;align-items:center;justify-content:center;padding:8px}
+  @media (hover:hover){.ex.shut>summary:hover .name{color:var(--acc)}}
+  .ex>summary:active{opacity:.7}   /* respuesta al toque: el resaltado del teléfono está desactivado */
+  .figbox,.info{background:var(--bg);border-radius:12px}
+  .figbox{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
+  .figbox.multi .fig{height:56px}   /* biserie: un dibujo por ejercicio, uno debajo del otro */
+  .alts{display:flex;margin:-2px 0 -4px -8px}   /* puntitos de alternativas: se tocan con el dedo; el lector de pantalla usa los botones de abajo */
+  .alt{width:24px;height:24px;display:grid;place-items:center;cursor:pointer}
+  .alt::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--band)}
+  .alt.on::before{background:var(--acc)}
+  .subh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px 0 6px;font-size:16px;font-weight:600}
+  .subh:first-of-type{margin-top:0}
   .info{flex:1;min-width:0;position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;padding:10px 12px}
   .info .note{margin:0}
   .ex .name::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 3px 1px;
-    border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}
+    border:solid var(--ter);border-width:0 2px 2px 0;transform:rotate(45deg)}
   /* .shut = cabecera en modo cerrado (se pone al empezar a cerrar, antes de que la tarjeta termine de cerrarse) */
   .ex.shut>summary{margin:0}
   .ex.shut .name::before{transform:rotate(-45deg);margin-bottom:1px}
@@ -81,117 +108,153 @@
   @media (prefers-reduced-motion:no-preference){.ex .name::before{transition:transform .48s cubic-bezier(.16,1,.3,1)}}
   .fig{display:block;height:88px;width:auto;max-width:120px}
   .fig polyline{fill:none;stroke:var(--txt);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-  .fig .far polyline{opacity:.45}
+  .fig .far polyline{opacity:.4}
   .fig .hd{fill:var(--txt)}
-  .fig .pl{fill:var(--acc);opacity:.9}
-  .fig .bn{fill:var(--line)}
-  .fig .gr{stroke:var(--line);stroke-width:2}
-  .fig .ar{fill:none;stroke:var(--mut);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .fig .pl{fill:var(--acc)}
+  .fig .bn{fill:var(--band)}
+  .fig .rl{stroke:var(--mut);stroke-width:3;stroke-linecap:round}
+  .fig .gr{stroke:var(--band);stroke-width:2}
+  .fig .ar{fill:none;stroke:var(--ter);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
   .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .name{font-size:17px;font-weight:600}
   .scheme{font-size:14px;color:var(--acc);font-weight:600;white-space:nowrap}
   .note{font-size:13px;color:var(--mut);margin:6px 0 4px;line-height:1.4}
-  .lastl{font-size:12px;color:var(--mut);margin:0 0 10px}
+  .lastl{font-size:13px;color:var(--mut);margin:0 0 10px}
   .lastl b{color:var(--txt);font-weight:600}
 
   /* etiqueta | controles | resto: columnas laterales iguales, así los controles quedan centrados y alineados */
   .wrow,.srow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
   .mid,.end{display:flex;align-items:center;gap:6px}
-  .wrow{margin-bottom:8px;font-size:14px;color:var(--mut)}
-  .srow{margin-bottom:8px;font-size:14px;color:var(--mut)}
+  .wrow{margin-bottom:8px;font-size:15px;color:var(--mut)}
+  .srow{margin-bottom:8px;font-size:15px;color:var(--mut)}
   .u{font-size:13px;color:var(--mut)}
-  .wrow input,.srow input{width:76px;padding:10px;border-radius:10px;border:1px solid var(--line);
-    background:var(--bg);color:var(--txt);font-size:16px;text-align:center}
+  /* Campos: fondo suave, sin bordes pesados */
+  .wrow input,.srow input{width:76px;padding:10px;border-radius:10px;border:1px solid transparent;
+    background:var(--fill);color:var(--txt);font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
   .srow input{width:44px;padding:10px 2px;appearance:textfield;-moz-appearance:textfield}
   .srow input::-webkit-inner-spin-button,.srow input::-webkit-outer-spin-button,
   .edit input::-webkit-inner-spin-button,.edit input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-  .chk{margin-left:auto;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);
-    background:transparent;color:var(--mut);font-size:18px;font-weight:700}
-  .chk.on{background:var(--ok);border-color:var(--ok);color:#06150e}
+  /* ✓ como círculo de selección de iOS: anillo azul vacío, verde lleno al tildar */
+  .chk{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid var(--acc);
+    background:transparent;color:transparent;font-size:18px;font-weight:700}
+  .chk.on{background:var(--ok);border-color:var(--ok);color:#000}
 
   /* Ruedas horizontales: 3 valores visibles, el del centro es el elegido. 144px = ancho de − número + */
-  .rests{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .rests{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
   .rp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
   .wheel{flex:none;display:flex;width:144px;height:44px;padding:0 48px;overflow:hidden;   /* bloqueada hasta que la tocás */
-    scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border:1px solid var(--line);border-radius:12px;
-    background:linear-gradient(90deg, var(--bg) 47px, #262b35 47px 95px, var(--bg) 95px);   /* franja fija del valor elegido */
+    scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;border:1.5px solid transparent;border-radius:12px;
+    background:linear-gradient(90deg, var(--fill) 46px, var(--band) 46px 94px, var(--fill) 94px);   /* franja fija del valor elegido */
     -webkit-mask-image:linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
     mask-image:linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent)}
   .wheel::-webkit-scrollbar{display:none}
   .wheel.on{overflow-x:auto;border-color:var(--acc)}
-  @media (hover:hover){.wheel:not(.on):hover{border-color:var(--mut)}}   /* indica que se puede tocar */
-  .wheel div{flex:none;width:48px;line-height:42px;text-align:center;scroll-snap-align:center;color:var(--txt);
-    font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}
-  .st{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:20px}
-  .fin{width:100%;margin-top:12px;padding:13px;border-radius:12px;border:0;background:var(--acc-bg);color:#fff;font-size:16px;font-weight:700}
-  .ex.done .fin{background:transparent;border:1px solid var(--ok);color:var(--ok)}
+  .wheel div{flex:none;width:48px;line-height:41px;text-align:center;scroll-snap-align:center;color:var(--txt);
+    font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+  /* − y + : botones grises con el símbolo en azul */
+  .st{width:44px;height:44px;border-radius:12px;border:0;background:var(--fill);color:var(--acc);font-size:22px;font-weight:500}
+  .fin{width:100%;margin-top:12px;min-height:50px;padding:13px;border-radius:12px;border:0;background:var(--acc-bg);color:#fff;font-size:17px;font-weight:600}
+  .ex.done .fin{background:transparent;border:1.5px solid var(--ok);color:var(--ok-ink)}
 
-  .bwrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:12px 14px;margin-top:4px}
-  .bwrow label{flex:1;font-size:15px;font-weight:600}
-  .bwrow input{width:96px;padding:10px;border-radius:10px;border:1px solid var(--line);
-    background:var(--bg);color:var(--txt);font-size:16px;text-align:center}
-  .bwhint{font-size:12px;color:var(--mut);margin:6px 2px 10px}
-  .bwhint.err{color:var(--bad)}
+  .bwrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:4px}
+  .bwrow label{flex:1;font-size:17px;font-weight:500}
+  .bwrow input{width:96px;padding:10px;border-radius:10px;border:1px solid transparent;
+    background:var(--fill);color:var(--txt);font-size:17px;text-align:center}
+  .bwhint{font-size:13px;color:var(--mut);margin:6px 4px 10px}
+  .bwhint.err{color:var(--bad-ink)}
   #bw[aria-invalid="true"]{border-color:var(--bad)}
-  .neu{color:#c9ced8}
-  .btn{width:100%;padding:14px;border-radius:12px;border:0;background:var(--ok);color:#06150e;
-    font-size:16px;font-weight:700;margin-top:4px}
-  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);font-weight:600;margin-top:10px}
+  .neu{color:var(--mut)}
+  /* Botón principal: azul lleno. Secundario: gris con texto azul */
+  .btn{width:100%;min-height:50px;padding:14px;border-radius:12px;border:0;background:var(--acc-bg);color:#fff;
+    font-size:17px;font-weight:600;margin-top:4px}
+  .btn.ghost{background:var(--fill);color:var(--acc);margin-top:10px}
 
+  /* Barra del temporizador: translúcida, como las barras de iOS */
   #bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-    background:#20242d;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:10}
-  #bar.end{background:#12331f;border-top-color:var(--ok)}
+    background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+    border-top:.5px solid var(--line);display:flex;align-items:center;gap:10px;z-index:10}
+  #bar.end{background:color-mix(in srgb, var(--ok) 25%, var(--card))}
   .binfo{flex:1;min-width:0}
   #bl{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bt{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
-  #bar button{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px;font-weight:600}
+  #bar button{min-height:44px;padding:10px 16px;border-radius:9999px;border:0;background:var(--fill);color:var(--acc);font-size:15px;font-weight:600}
 
-  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:18px}
-  summary{font-weight:600;font-size:16px}
-  details ul{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14px;line-height:1.55}
-  details li{margin-bottom:4px}
+  details{background:var(--card);border-radius:16px;padding:14px;margin-top:18px}
+  summary{font-weight:600;font-size:17px}
+  details ul{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:15px;line-height:1.5}
+  details li{margin-bottom:6px}
 
   /* Dashboard */
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
-  .tv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tile{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
+  .tv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
   .tl{font-size:11px;color:var(--mut);margin-top:2px}
   .d{font-size:11px;display:block;margin-top:3px;font-weight:600}
-  .up{color:var(--ok)} .dn{color:var(--bad)} .nu{color:var(--mut);font-weight:400}
-  .dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .up{color:var(--ok-ink)} .dn{color:var(--bad-ink)} .nu{color:var(--mut);font-weight:400}
+  .dcard{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
   .dcard .tiles{margin-top:10px}
   .spk{margin-top:12px}
   .spk .cap{font-size:12px;color:var(--mut);margin-bottom:2px}
   .spk svg{width:100%;height:48px;display:block}
   .spk .none{font-size:12px;color:var(--mut)}
-  .tip{margin-top:12px;font-size:13px;line-height:1.45;background:#20242d;border-left:3px solid var(--acc);padding:8px 10px;border-radius:8px}
-  .empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--mut);font-size:14px;line-height:1.5}
-  .hrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .tip{margin-top:12px;font-size:14px;line-height:1.45;background:var(--bg);padding:10px 12px;border-radius:12px}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:18px;color:var(--mut);font-size:15px;line-height:1.5}
+  /* Filas agrupadas con divisores finos */
+  .hrow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:.5px solid var(--line);font-size:15px}
   .hrow:last-child{border-bottom:0}
   .hrow .hx{flex:1;color:var(--txt)}
-  .hrow .hx small{display:block;color:var(--mut);font-size:12px}
-  .hrow button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:13px}
-  textarea{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:13px}
-  .bk button{width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:15px;font-weight:600}
-  .bk p{color:var(--mut);font-size:13px;line-height:1.45;margin:10px 0 0}
-  #bkMsg{font-size:13px;color:var(--ok);margin-top:8px}
-  .demo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:8px 8px 8px 12px;
-    background:#20242d;border-left:3px solid var(--acc);border-radius:8px;font-size:13px}
-  .demo button{flex:none;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:13px}
-  .edit{padding:10px 0 14px;border-bottom:1px solid var(--line)}
-  .edit label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt)}
-  .edit input{width:64px;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);
-    color:var(--txt);font-size:16px;text-align:center}
+  .hrow .hx small{display:block;color:var(--mut);font-size:13px}
+  .hrow button{min-height:44px;padding:8px 14px;border-radius:9999px;border:0;background:var(--fill);color:var(--acc);font-size:14px;font-weight:500}
+  textarea{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid transparent;background:var(--fill);color:var(--txt);font-size:14px}
+  .bk button{width:100%;min-height:44px;margin-top:10px;padding:12px;border-radius:12px;border:0;background:var(--fill);color:var(--acc);font-size:17px;font-weight:500}
+  .bk p{color:var(--mut);font-size:14px;line-height:1.45;margin:10px 0 0}
+  #bkMsg{font-size:13px;color:var(--ok-ink);margin-top:8px}
+  .demo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:8px 8px 8px 14px;
+    background:var(--card);border-radius:14px;font-size:14px}
+  .demo button{flex:none;min-height:44px;padding:8px 14px;border-radius:9999px;border:0;background:var(--fill);color:var(--bad-ink);font-size:14px;font-weight:500}
+  .edit{padding:10px 0 14px;border-bottom:.5px solid var(--line)}
+  .edit label{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--txt)}
+  .edit input{width:64px;padding:10px 4px;border-radius:10px;border:1px solid transparent;background:var(--fill);
+    color:var(--txt);font-size:17px;text-align:center}
   .edit input[data-es]{width:44px;appearance:textfield;-moz-appearance:textfield}
-  .edn{font-size:14px;font-weight:600;margin:12px 0 6px}
+  .edn{font-size:15px;font-weight:600;margin:12px 0 6px}
   .edr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .edmsg{color:var(--bad);font-size:13px;margin:10px 0 0}
+  .edmsg{color:var(--bad-ink);font-size:13px;margin:10px 0 0}
+
+  /* Botón de editar rutina (arriba a la derecha) y su menú */
+  .toph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .editbtn{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+    background:var(--fill);color:var(--acc);text-decoration:none;font-size:20px}
+  #vRutina select,#vRutina input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid transparent;
+    background:var(--fill);color:var(--txt);font-size:17px;width:100%}
+  .rbar{display:flex;gap:8px;margin-bottom:10px}
+  .rbtn{flex:none;min-height:44px;min-width:44px;padding:8px 14px;border-radius:9999px;border:0;
+    background:var(--fill);color:var(--acc);font-size:15px;font-weight:500}
+  .rbtn:disabled{opacity:.3;cursor:default}
+  .rlab{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);margin:0 0 12px}
+  .rrow{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}
+  .rhead{display:flex;align-items:center;gap:6px}
+  .rhead b{flex:1}
+  .ropt{border-top:.5px solid var(--line);margin-top:10px;padding-top:8px}
+  .rtag{font-size:12px;color:var(--mut)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .chip{display:inline-flex;align-items:center;gap:2px;padding:2px 2px 2px 12px;border-radius:9999px;background:var(--fill);font-size:15px}
+  .chip button{min-width:36px;height:36px;padding:0 8px;border:0;border-radius:9999px;background:transparent;color:var(--mut);font-size:18px}
+  .radd{display:flex;gap:8px;margin-top:8px}
+  .radd select{flex:1;min-width:0}
+  .rrow > .radd{margin-top:10px}
+  /* Alternativas dentro de la tarjeta: botones con el nombre (en la cabecera los puntitos solo indican) */
+  .altpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .pill{min-height:44px;padding:8px 14px;border:0;border-radius:9999px;background:var(--fill);color:var(--txt);font-size:14px;font-weight:500}
+  .pill.on{background:var(--acc-bg);color:#fff}
 </style>
 </head>
 <body>
 <main>
-  <h1>Rutina full body · Barra</h1>
+  <header class="toph">
+    <h1>Rutina full body · Barra</h1>
+    <a class="editbtn" href="#rutina" aria-label="Editar rutina"><span aria-hidden="true">✎</span></a>
+  </header>
   <p class="sub">Lun · Mié · Vie — alterná A y B</p>
 
   <nav class="nav" aria-label="Secciones">
@@ -201,11 +264,11 @@
 
   <section id="vTrain">
     <div class="days" role="group" aria-label="Día de entrenamiento">
-      <button class="tab" data-day="A" aria-label="Ir al Día A">‹</button>
-      <div class="daywin"><div class="daytrack"><span>Día A</span><span>Día B</span></div></div>
-      <button class="tab" data-day="B" aria-label="Ir al Día B">›</button>
+      <button class="tab" data-dir="-1" aria-label="Día anterior">‹</button>
+      <div class="daywin"><div class="daytrack"></div></div>
+      <button class="tab" data-dir="1" aria-label="Día siguiente">›</button>
     </div>
-    <div class="dots" aria-hidden="true"><i></i><i></i></div>
+    <div class="dots" aria-hidden="true"></div>
     <p class="next" id="next"></p>
 
     <label class="auto"><input type="checkbox" id="auto"> Iniciar descanso al tildar cada serie</label>
@@ -236,6 +299,7 @@
   </section>
 
   <section id="vDash" hidden></section>
+  <section id="vRutina" hidden></section>
 </main>
 
 <div id="bar" hidden>
@@ -247,26 +311,72 @@
 <p id="wheelHint" class="sr">Tocá para activar y deslizá para cambiar</p>
 
 <script>
-/* ================= Plan ================= */
-const PLAN = {
-  A: [
-    {id:"sent", rest:180, restSet:150, name:"Sentadilla", sets:3, reps:"5–8", min:5, max:8, inc:5, note:"Con rack. Sin rack: probá goblet con discos o saltá a zancadas."},
-    {id:"press", rest:150, restSet:120, name:"Press militar de pie", sets:3, reps:"6–8", min:6, max:8, inc:2.5, note:"Glúteos y abdomen firmes, no arquear la espalda."},
-    {id:"remo", rest:120, restSet:90, name:"Remo inclinado con barra", sets:3, reps:"8–10", min:8, max:10, inc:2.5, note:"Torso a ~45°, llevá la barra hacia el ombligo."},
-    {id:"hip", rest:90, restSet:75, name:"Hip thrust con barra", sets:3, reps:"8–12", min:8, max:12, inc:5, note:"Espalda alta apoyada en un sillón o banco."},
-    {id:"plancha", rest:60, restSet:45, name:"Plancha", sets:3, reps:"30–45 s", min:30, max:45, unit:"seg", note:"Cuerpo en línea recta.", noWeight:true}
-  ],
-  B: [
-    {id:"pm", rest:180, restSet:150, name:"Peso muerto", sets:3, reps:"5", min:5, max:5, inc:5, note:"Espalda neutra, barra pegada a las piernas."},
-    {id:"pecho", rest:150, restSet:120, name:"Press de pecho / floor press", sets:3, reps:"6–10", min:6, max:10, inc:2.5, note:"Si no tenés banco con rack, hacelo en el piso."},
-    {id:"zanc", rest:90, restSet:75, name:"Zancadas con barra", sets:3, reps:"8 c/pierna", min:8, max:8, inc:2.5, note:"Paso largo, rodilla de adelante sobre el pie."},
-    {id:"mento", rest:60, restSet:45, name:"Remo al mentón / good morning liviano", sets:2, reps:"10–12", min:10, max:12, inc:2.5, note:"Peso liviano, foco en la técnica."},
-    {id:"curl", rest:60, restSet:45, name:"Curl de bíceps con barra", sets:2, reps:"10–12", min:10, max:12, inc:2.5, note:"Sin balancear el torso."},
-    {id:"roll", rest:60, restSet:45, name:"Rollout con la barra", sets:3, reps:"8", min:8, max:8, note:"Alternativa: elevaciones de piernas.", noWeight:true}
-  ]
-};
+/* ================= Ejercicios ================= */
+// Catálogo fijo. Los ejercicios que crea la persona viven en S.custom y se suman a ALL al cargar.
+const CAT = [
+  {id:"sent", rest:180, restSet:150, name:"Sentadilla", sets:3, reps:"5–8", min:5, max:8, inc:5, note:"Con rack. Sin rack: probá goblet con discos o saltá a zancadas."},
+  {id:"press", rest:150, restSet:120, name:"Press militar de pie", sets:3, reps:"6–8", min:6, max:8, inc:2.5, note:"Glúteos y abdomen firmes, no arquear la espalda."},
+  {id:"remo", rest:120, restSet:90, name:"Remo inclinado con barra", sets:3, reps:"8–10", min:8, max:10, inc:2.5, note:"Torso a ~45°, llevá la barra hacia el ombligo."},
+  {id:"hip", rest:90, restSet:75, name:"Hip thrust con barra", sets:3, reps:"8–12", min:8, max:12, inc:5, note:"Espalda alta apoyada en un sillón o banco."},
+  {id:"plancha", rest:60, restSet:45, name:"Plancha", sets:3, reps:"30–45 s", min:30, max:45, unit:"seg", note:"Cuerpo en línea recta.", noWeight:true},
+  {id:"pm", rest:180, restSet:150, name:"Peso muerto", sets:3, reps:"5", min:5, max:5, inc:5, note:"Espalda neutra, barra pegada a las piernas."},
+  {id:"pecho", rest:150, restSet:120, name:"Press de pecho / floor press", sets:3, reps:"6–10", min:6, max:10, inc:2.5, note:"Si no tenés banco con rack, hacelo en el piso."},
+  {id:"zanc", rest:90, restSet:75, name:"Zancadas con barra", sets:3, reps:"8 c/pierna", min:8, max:8, inc:2.5, note:"Paso largo, rodilla de adelante sobre el pie."},
+  {id:"mento", rest:60, restSet:45, name:"Remo al mentón / good morning liviano", sets:2, reps:"10–12", min:10, max:12, inc:2.5, note:"Peso liviano, foco en la técnica."},
+  {id:"curl", rest:60, restSet:45, name:"Curl de bíceps con barra", sets:2, reps:"10–12", min:10, max:12, inc:2.5, note:"Sin balancear el torso."},
+  {id:"roll", rest:60, restSet:45, name:"Rollout con la barra", sets:3, reps:"8", min:8, max:8, note:"Rodillas en el piso, abdomen firme.", noWeight:true},
+  {id:"abs", rest:60, restSet:45, name:"Abdominales (crunch)", sets:3, reps:"15–20", min:15, max:20, note:"Subí despacio, sin tirar del cuello.", noWeight:true},
+  {id:"elev", rest:60, restSet:45, name:"Elevaciones de piernas", sets:3, reps:"10–15", min:10, max:15, note:"Zona lumbar pegada al piso.", noWeight:true},
+  {id:"flex", rest:90, restSet:60, name:"Flexiones de brazos", sets:3, reps:"8–15", min:8, max:15, note:"Cuerpo recto, pecho cerca del piso.", noWeight:true},
+  {id:"domi", rest:150, restSet:120, name:"Dominadas", sets:3, reps:"4–8", min:4, max:8, note:"En barra fija; si no salen, hacé negativas lentas.", noWeight:true},
+  {id:"fondos", rest:120, restSet:90, name:"Fondos", sets:3, reps:"8–12", min:8, max:12, note:"Entre dos sillas firmes o en paralelas.", noWeight:true},
+  {id:"pmr", rest:150, restSet:120, name:"Peso muerto rumano", sets:3, reps:"8–10", min:8, max:10, inc:5, note:"Rodillas apenas flexionadas, cadera atrás, barra pegada."},
+  {id:"frontal", rest:180, restSet:150, name:"Sentadilla frontal", sets:3, reps:"5–8", min:5, max:8, inc:5, note:"Codos altos y torso erguido. Necesita rack."},
+  {id:"gemelos", rest:60, restSet:45, name:"Elevación de talones", sets:3, reps:"12–15", min:12, max:15, inc:5, note:"Subí en puntas de pie y bajá lento."},
+  {id:"frances", rest:90, restSet:60, name:"Press francés con barra", sets:3, reps:"10–12", min:10, max:12, inc:2.5, note:"Acostado; solo se mueven los antebrazos."},
+  {id:"gm", rest:90, restSet:60, name:"Good morning", sets:3, reps:"10–12", min:10, max:12, inc:2.5, note:"Barra en la espalda, cadera atrás, espalda neutra."}
+];
 const ALL = {};
-Object.keys(PLAN).forEach(d=>PLAN[d].forEach(e=>{ ALL[e.id]=e; }));
+CAT.forEach(e=>{ ALL[e.id] = e; });
+
+/* ================= Rutina ================= */
+// Cada día tiene filas; cada fila tiene opciones (alternativas, sel = la elegida);
+// cada opción tiene uno o más ejercicios (más de uno = biserie: una serie de cada uno, seguido).
+const row = (...opts) => ({opts: opts.map(o => [o]), sel: 0});
+const DEFAULT_PLAN = {days: [
+  {id:"A", name:"Día A", rows:[row("sent"), row("press"), row("remo"), row("hip", "pmr"), row("plancha", "abs")]},
+  {id:"B", name:"Día B", rows:[row("pm"), row("pecho"), row("zanc"), row("mento"), row("curl"), row("roll", "elev")]}
+]};
+const clean = s => String(s ?? "").replace(/[<>"&]/g, "").trim();   // nombres escritos por la persona: sin caracteres de HTML
+const toInt = (v, lo, hi) => Math.min(hi, Math.max(lo, parseInt(v, 10) || lo));
+const repsText = (min, max, unit) => (min === max ? `${min}` : `${min}–${max}`) + (unit === "seg" ? " s" : "");
+// Rutina leída del teléfono o de una copia: solo días, filas y ejercicios válidos.
+function cleanPlan(p){
+  if(!p || !Array.isArray(p.days)) return null;
+  const seen = new Set(), days = [];
+  p.days.forEach(d=>{
+    if(!d || typeof d.id !== "string" || !/^[\w-]{1,20}$/.test(d.id) || seen.has(d.id)) return;
+    const rows = (Array.isArray(d.rows) ? d.rows : []).map(r=>{
+      const opts = (Array.isArray(r && r.opts) ? r.opts : []).map(o => (Array.isArray(o) ? o : []).filter(id => ALL[id])).filter(o => o.length);
+      return opts.length ? {opts, sel: Math.min(Math.max(0, r.sel | 0), opts.length - 1)} : null;
+    }).filter(Boolean);
+    seen.add(d.id);
+    days.push({id: d.id, name: clean(d.name).slice(0, 30) || `Día ${d.id}`, rows});
+  });
+  return days.length ? {days} : null;
+}
+// Ejercicios propios leídos del teléfono o de una copia.
+function cleanCustom(c){
+  const out = {};
+  for(const id in (c && typeof c === "object" ? c : {})){
+    const e = c[id], name = clean(e && e.name).slice(0, 40);
+    if(!/^c\w{1,20}$/.test(id) || !name) continue;
+    const unit = e.unit === "seg" ? "seg" : undefined, min = toInt(e.min, 1, 300), max = toInt(e.max, min, 300);
+    out[id] = {id, name, sets: toInt(e.sets, 1, 10), min, max, reps: repsText(min, max, unit), unit,
+               noWeight: !!e.noWeight || !!unit, inc: 2.5, rest: 90, restSet: 60, note: clean(e.note).slice(0, 80)};
+  }
+  return out;
+}
 
 /* ================= Dibujos de técnica ================= */
 // Figura vista de costado, mirando a la derecha. Cada cuadro mide 100 de ancho y el piso está en y=92.
@@ -293,13 +403,34 @@ const FIG = {
   curl:   [{...STAND, e:[47,41], w:[50,55], b:[51,56]},
            {...STAND, e:[47,41], w:[55,30], b:[56,29]}],
   roll:   [{h:[70,50], s:[63,55], e:[64,70], w:[66,84], p:[42,70], k:[40,89], a:[20,90], f:[14,92], b:[66,84]},
-           {h:[73,69], s:[65,72], e:[77,77], w:[89,84], p:[41,80], k:[25,89], a:[6,90], f:[0,92], b:[89,84]}]
+           {h:[73,69], s:[65,72], e:[77,77], w:[89,84], p:[41,80], k:[25,89], a:[6,90], f:[0,92], b:[89,84]}],
+  abs:    [{h:[19,86], s:[28,88], e:[24,79], w:[18,81], p:[54,88], k:[68,74], a:[78,92]},
+           {h:[26,72], s:[33,77], e:[28,69], w:[22,72], p:[54,88], k:[68,74], a:[78,92]}],
+  elev:   [{h:[16,86], s:[25,88], e:[38,90], w:[50,90], p:[51,88], k:[71,88], a:[91,88], f:[92,82]},
+           {h:[16,86], s:[25,88], e:[38,90], w:[50,90], p:[51,88], k:[51,68], a:[51,48], f:[57,47]}],
+  flex:   [{h:[87,63], s:[78,66], e:[78,79], w:[78,92], p:[53,75], k:[34,81], a:[15,88], f:[14,92]},
+           {h:[87,80], s:[78,82], e:[64,86], w:[80,92], p:[50,85], k:[32,87], a:[15,88], f:[14,92]}],
+  domi:   [{h:[45,7], s:[45,16], e:[46,1], w:[46,-13], p:[45,42], k:[45,62], a:[45,80], f:[48,86], rail:[[34,-13],[58,-13]]},
+           {h:[44,-20], s:[45,-11], e:[34,-4], w:[46,-13], p:[45,15], k:[45,35], a:[45,53], f:[48,59], rail:[[34,-13],[58,-13]]}],
+  fondos: [{h:[49,15], s:[48,24], e:[49,37], w:[50,50], p:[46,50], k:[46,70], a:[46,86], f:[50,89], rail:[[36,50],[64,50]]},
+           {h:[50,29], s:[48,38], e:[36,44], w:[50,50], p:[46,64], k:[42,83], a:[28,86], f:[25,89], rail:[[36,50],[64,50]]}],
+  pmr:    [{...STAND, e:[47,41], w:[49,55], b:[50,56]},
+           {h:[62,41], s:[54,45], e:[53,60], w:[52,74], p:[35,58], k:[49,73], a:[45,92], b:[52,75]}],
+  frontal:[{...STAND, e:[58,30], w:[54,27], b:[56,28]},   // barra adelante del cuello, codos altos
+           {h:[48,40], s:[46,49], e:[60,55], w:[55,51], p:[40,74], k:[58,76], a:[45,92], b:[57,52]}],
+  gemelos:[{...STAND, e:[35,38], w:[40,24], b:[41,23]},
+           {h:[45,7], s:[45,16], e:[35,28], w:[40,14], p:[45,42], k:[45,62], a:[45,82], f:[52,92], b:[41,13]}],   // en puntas de pie
+  frances:[{h:[19,86], s:[28,88], e:[29,73], w:[31,59], p:[54,88], k:[68,74], a:[78,92], b:[31,57]},
+           {h:[19,86], s:[28,88], e:[29,73], w:[18,64], p:[54,88], k:[68,74], a:[78,92], b:[17,63]}],
+  gm:     [{...STAND, e:[35,38], w:[40,24], b:[41,23]},
+           {h:[66,46], s:[58,50], e:[50,60], w:[55,46], p:[34,58], k:[48,73], a:[45,92], b:[56,45]}]
 };
 function pose(P, dx){
   const line = (...qs) => `<polyline points="${qs.map(q => (q[0]+dx) + "," + q[1]).join(" ")}"/>`;
   const foot = (a, f) => line(a, f || [a[0]+6, 92]);
   return (P.b ? `<circle class="pl" cx="${P.b[0]+dx}" cy="${P.b[1]}" r="8"/>` : "") +
     (P.bench ? `<rect class="bn" x="${2+dx}" y="76" width="26" height="16" rx="2"/>` : "") +
+    (P.rail ? `<line class="rl" x1="${P.rail[0][0]+dx}" y1="${P.rail[0][1]}" x2="${P.rail[1][0]+dx}" y2="${P.rail[1][1]}"/>` : "") +   // barra fija o paralelas
     (P.k2 ? `<g class="far">${line(P.p, P.k2, P.a2)}${foot(P.a2, P.f2)}</g>` : "") +
     line(P.s, P.p, P.k, P.a) + foot(P.a, P.f) + line(P.s, P.e, P.w) +
     `<circle class="hd" cx="${P.h[0]+dx}" cy="${P.h[1]}" r="6"/>`;
@@ -308,7 +439,7 @@ function pose(P, dx){
 function box(P){
   let x0 = 1e9, x1 = -1e9, y0 = 1e9;
   const add = (q, r) => { x0 = Math.min(x0, q[0]-r); x1 = Math.max(x1, q[0]+r); y0 = Math.min(y0, q[1]-r); };
-  for(const k in P) if(Array.isArray(P[k])) add(P[k], k === "b" ? 8 : k === "h" ? 6 : 2);
+  for(const k in P) if(k === "rail") P.rail.forEach(q => add(q, 2)); else if(Array.isArray(P[k])) add(P[k], k === "b" ? 8 : k === "h" ? 6 : 2);
   if(!P.f) add([P.a[0]+6, 92], 2);
   if(P.bench){ x0 = Math.min(x0, 2); x1 = Math.max(x1, 28); }
   return [x0, x1, y0];
@@ -329,7 +460,8 @@ function figure(e){
 const KEY = "rutina-barra-v1";
 let S = {
   day:"A", weights:{}, rest:{}, restSet:{}, auto:true, demo:[],   // demo: fechas de las sesiones de ejemplo
-  done:{A:{},B:{}}, reps:{A:{},B:{}},
+  done:{}, reps:{},  // por día: lo tildado y las repeticiones de la sesión en curso
+  plan:null, custom:{},   // rutina editable y ejercicios propios
   log:[]            // [{date, day, ex:{id:{kg, sets:[reps,...]}}, bw?}]
 };
 
@@ -339,8 +471,23 @@ function load(){
   try{ const r = localStorage.getItem(KEY); if(r) S = Object.assign(S, JSON.parse(r)); }catch(e){}
   if(!Array.isArray(S.log)) S.log = [];
   delete S.closed;   // dato de una versión anterior que ya no se usa
-  ["A","B"].forEach(d=>{ S.done[d]=S.done[d]||{}; S.reps[d]=S.reps[d]||{}; });
+  S.custom = cleanCustom(S.custom); Object.assign(ALL, S.custom);
+  S.plan = cleanPlan(S.plan) || structuredClone(DEFAULT_PLAN);
+  fixDay();
 }
+// Que exista estado para cada día y que el día elegido siga existiendo.
+function fixDay(){
+  S.plan.days.forEach(d=>{ S.done[d.id] = S.done[d.id] || {}; S.reps[d.id] = S.reps[d.id] || {}; });
+  if(!dayOf(S.day)) S.day = S.plan.days[0].id;
+}
+const dayOf = id => S.plan.days.find(d => d.id === id);
+const dayName = id => dayOf(id)?.name || (id.length === 1 ? `Día ${id}` : "Día borrado");
+const dayIdx = () => S.plan.days.findIndex(d => d.id === S.day);
+const nextDay = id => S.plan.days[(S.plan.days.findIndex(d => d.id === id) + 1) % S.plan.days.length];
+const curEx = r => r.opts[r.sel].map(id => ALL[id]);                       // ejercicios de la opción elegida en una fila
+const dayEx = d => d.rows.flatMap(curEx);                                  // lo que se entrena hoy en ese día
+const dayAllEx = d => [...new Set(d.rows.flatMap(r => r.opts.flat()))].map(id => ALL[id]);   // con todas las alternativas
+const names = o => o.map(id => ALL[id].name).join(" + ");
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
 
 /* ================= Helpers ================= */
@@ -371,7 +518,7 @@ function toggleCard(card){
   const from = card.getBoundingClientRect().height, i0 = info.getBoundingClientRect();
   const fbH = fb && fb.getBoundingClientRect().height;
   card._busy = true;
-  const id = card.querySelector("[data-fin]").dataset.fin;
+  const id = card.dataset.key;
   if(opening) opened.add(id); else opened.delete(id);   // ya cuenta como cerrada si la lista se redibuja a mitad de animación
   card.open = opening; card.classList.toggle("shut", !opening);   // medir cómo queda al final
   if(opening) syncWheels(card);
@@ -490,104 +637,130 @@ function setRep(id,i,v){
   S.reps[S.day][id] = a;
 }
 function allDone(){
-  return PLAN[S.day].every(e=>(S.done[S.day][e.id]||[]).filter(Boolean).length===e.sets);
+  return dayEx(dayOf(S.day)).every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= e.sets);
 }
+const isDone = (e, i) => !!(S.done[S.day][e.id] || [])[i];
 
 /* ================= Entrenar ================= */
+// Peso, última vez y series de un ejercicio dentro de su tarjeta.
+function exBlock(ex, ri, multi){
+  const done = S.done[S.day][ex.id] || [], u = unitOf(ex), l = lastOf(ex.id), p = `${ri}-${ex.id}`, of = multi ? ` de ${ex.name}` : "";
+  const lastLine = l
+    ? `Última vez (${fdate(l.date)}): <b>${(!ex.noWeight && l.kg) ? nf(l.kg)+" kg · " : ""}${l.sets.join(" / ")} ${u}</b>`
+    : `Primera vez: todavía sin registro`;
+  let rows = "";
+  for(let i=0;i<ex.sets;i++){
+    rows += `
+      <div class="srow">${u === "seg"   // por tiempo: rueda de a 5 segundos
+        ? `<span class="sn">Serie ${i+1}</span>${wheel("secs", `data-id="${ex.id}" data-i="${i}"`, `${ex.name}, serie ${i+1}, segundos`, repsVal(ex,i))}`
+        : `<label class="sn" for="r-${p}-${i}">Serie ${i+1}</label>
+        <span class="mid">
+          <button class="st" data-rs="-1" aria-label="Menos ${u} en serie ${i+1}${of}">−</button>
+          <input id="r-${p}-${i}" name="reps" type="number" inputmode="numeric" min="0" autocomplete="off" value="${repsVal(ex,i)}" data-rep="${ex.id}" data-i="${i}">
+          <button class="st" data-rs="1" aria-label="Más ${u} en serie ${i+1}${of}">+</button>
+        </span>`}
+        <span class="end">
+          <span class="u">${u}</span>
+          <button class="chk ${done[i]?"on":""}" data-ex="${ex.id}" data-i="${i}" aria-label="Serie ${i+1}${of} hecha" aria-pressed="${!!done[i]}">✓</button>
+        </span>
+      </div>`;
+  }
+  return `${multi ? `<div class="subh">${ex.name}<span class="scheme">${ex.sets}×${ex.reps}</span></div>` : ""}
+    <div class="lastl">${lastLine}</div>
+    ${ex.noWeight ? "" : `
+    <div class="wrow"><label for="w-${p}">Peso</label>
+      <input id="w-${p}" name="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 20…" value="${comma(weightVal(ex))}" data-w="${ex.id}">
+      <span class="u">kg</span></div>`}
+    ${rows}`;
+}
+
 function renderTrain(){
-  document.querySelectorAll(".tab").forEach(t=>{ t.disabled = t.dataset.day === S.day; });   // la flecha al día actual se apaga
-  $(".daytrack").style.transform = S.day === "B" ? "translateX(-50%)" : "";
-  document.querySelectorAll(".dots i").forEach((d, i)=>d.classList.toggle("on", "AB"[i] === S.day));
-  document.querySelectorAll(".daytrack span").forEach((s, i)=>s.setAttribute("aria-hidden", "AB"[i] !== S.day));   // la que no se ve, no se lee
+  const ds = S.plan.days, di = dayIdx(), day = ds[di], track = $(".daytrack");
+  track.style.width = ds.length * 100 + "%";
+  track.style.transform = `translateX(-${di * 100 / ds.length}%)`;
+  track.innerHTML = ds.map((d, j) => `<span aria-hidden="${j !== di}">${d.name}</span>`).join("");   // la que no se ve, no se lee
+  $(".dots").innerHTML = ds.map((d, j) => `<i class="${j === di ? "on" : ""}"></i>`).join("");
+  $('.tab[data-dir="-1"]').disabled = di === 0;                 // sin día anterior o siguiente, la flecha se apaga
+  $('.tab[data-dir="1"]').disabled = di === ds.length - 1;
   const L = S.log[S.log.length-1];
   $("#next").innerHTML = L
-    ? `Última sesión: Día ${L.day} (${fdate(L.date)}). Toca: <b>Día ${L.day==="A" ? "B" : "A"}</b>.`
-    : `Todavía no guardaste sesiones. Arrancá con el <b>Día A</b>.`;
+    ? `Última sesión: ${dayName(L.day)} (${fdate(L.date)}). Toca: <b>${nextDay(L.day).name}</b>.`
+    : `Todavía no guardaste sesiones. Arrancá con el <b>${ds[0].name}</b>.`;
 
   updateBwHint();
   const list = $("#list");
-  list.innerHTML = "";
-  PLAN[S.day].forEach(ex=>{
-    const done = S.done[S.day][ex.id] || [];
-    const all = done.filter(Boolean).length === ex.sets;
-    const u = unitOf(ex);
-    const l = lastOf(ex.id);
-    const lastLine = l
-      ? `Última vez (${fdate(l.date)}): <b>${(!ex.noWeight && l.kg) ? nf(l.kg)+" kg · " : ""}${l.sets.join(" / ")} ${u}</b>`
-      : `Primera vez: todavía sin registro`;
-
-    let rows = "";
-    for(let i=0;i<ex.sets;i++){
-      rows += `
-        <div class="srow">${u === "seg"   // la plancha se elige con rueda, de a 5 segundos
-          ? `<span class="sn">Serie ${i+1}</span>${wheel("secs", `data-id="${ex.id}" data-i="${i}"`, `Serie ${i+1}, segundos`, repsVal(ex,i))}`
-          : `<label class="sn" for="r-${ex.id}-${i}">Serie ${i+1}</label>
-          <span class="mid">
-            <button class="st" data-rs="-1" aria-label="Menos ${u} en serie ${i+1}">−</button>
-            <input id="r-${ex.id}-${i}" name="reps" type="number" inputmode="numeric" min="0" autocomplete="off" value="${repsVal(ex,i)}" data-rep="${ex.id}" data-i="${i}">
-            <button class="st" data-rs="1" aria-label="Más ${u} en serie ${i+1}">+</button>
-          </span>`}
-          <span class="end">
-            <span class="u">${u}</span>
-            <button class="chk ${done[i]?"on":""}" data-ex="${ex.id}" data-i="${i}" aria-label="Serie ${i+1} hecha" aria-pressed="${!!done[i]}">✓</button>
-          </span>
-        </div>`;
-    }
+  list.innerHTML = day.rows.length ? "" : `<div class="empty">Este día todavía no tiene ejercicios. Agregalos con el botón ✎ de arriba.</div>`;
+  day.rows.forEach((r, ri)=>{
+    const exs = curEx(r), multi = exs.length > 1, key = `${S.day}:${ri}`;
+    const all = exs.every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= e.sets);
+    const figs = exs.filter(e => FIG[e.id]).map(figure).join("");
+    // En la cabecera, puntitos (indican y se tocan); adentro, botones con el nombre para teclado y lector de pantalla.
+    const alts = r.opts.length > 1 ? `<span class="alts" aria-hidden="true">${r.opts.map((o, j)=>
+      `<i class="alt ${j === r.sel ? "on" : ""}" data-opt="${j}"></i>`).join("")}</span>` : "";
+    const altpick = r.opts.length > 1 ? `<div class="altpick" role="group" aria-label="Alternativas">${r.opts.map((o, j)=>
+      `<button class="pill ${j === r.sel ? "on" : ""}" data-row="${ri}" data-opt="${j}" aria-pressed="${j === r.sel}">${names(o)}</button>`).join("")}</div>` : "";
+    const scheme = multi ? `Biserie · ${exs.map(e => `${e.sets}×${e.reps}`).join(" + ")}`
+      : `${exs[0].sets} series · ${exs[0].reps}${/[a-z]/i.test(exs[0].reps) ? "" : " reps"}`;
 
     const card = document.createElement("details");
-    card.className = "ex" + (all ? " done" : "") + (opened.has(ex.id) ? "" : " shut");
-    card.open = opened.has(ex.id);
+    card.className = "ex" + (all ? " done" : "") + (opened.has(key) ? "" : " shut");
+    card.dataset.key = key; card.dataset.row = ri; card.dataset.alts = r.opts.length;
+    card.open = opened.has(key);
     card.ontoggle = ()=>{
       if(card._busy) return;   // durante la animación todo lo maneja toggleCard
       card.classList.toggle("shut", !card.open);
-      if(card.open){ opened.add(ex.id); syncWheels(card); } else opened.delete(ex.id);
+      if(card.open){ opened.add(key); syncWheels(card); } else opened.delete(key);
     };
     card.addEventListener("click", e=>{
-      if(REDUCED || !e.target.closest("summary") || e.target.closest("summary").parentNode !== card) return;
+      const sum = e.target.closest("summary"), dot = e.target.closest(".alt");
+      if(!sum || sum.parentNode !== card) return;
+      if(dot){ e.preventDefault(); setAlt(ri, +dot.dataset.opt); return; }   // tocar un puntito cambia la alternativa, no abre la tarjeta
+      if(REDUCED) return;
       e.preventDefault(); toggleCard(card);
     });
     card.innerHTML = `
       <summary><span class="info">
-        <span class="name">${ex.name}</span>
-        <span class="scheme">${ex.sets} series · ${ex.reps}${/[a-z]/i.test(ex.reps) ? "" : " reps"}</span>
-        <span class="note">${ex.note}</span></span>${FIG[ex.id] ? `<span class="figbox" aria-hidden="true">${figure(ex)}</span>` : ""}</summary>
-      <div class="lastl">${lastLine}</div>
-      ${ex.noWeight ? "" : `
-      <div class="wrow"><label for="w-${ex.id}">Peso</label>
-        <input id="w-${ex.id}" name="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 20…" value="${comma(weightVal(ex))}" data-w="${ex.id}">
-        <span class="u">kg</span></div>`}
-      ${rows}
+        <span class="name">${names(r.opts[r.sel])}</span>
+        ${alts}
+        <span class="scheme">${scheme}</span>
+        <span class="note">${multi ? "Hacé una serie de cada uno seguido y después descansá." : exs[0].note}</span></span>${figs ? `<span class="figbox${multi ? " multi" : ""}" aria-hidden="true">${figs}</span>` : ""}</summary>
+      ${altpick}${exs.map(ex => exBlock(ex, ri, multi)).join("")}
       <div class="rests">
-        <div class="rp"><span>Entre series</span>${wheel("rest", `data-id="${ex.id}" data-key="set"`, "Descanso entre series", restSetFor(ex.id))}</div>
-        <div class="rp"><span>Entre ejercicios</span>${wheel("rest", `data-id="${ex.id}" data-key="ex"`, "Descanso entre ejercicios", restFor(ex.id))}</div>
+        <div class="rp"><span>Entre series</span>${wheel("rest", `data-id="${exs[0].id}" data-key="set"`, "Descanso entre series", restSetFor(exs[0].id))}</div>
+        <div class="rp"><span>Entre ejercicios</span>${wheel("rest", `data-id="${exs[0].id}" data-key="ex"`, "Descanso entre ejercicios", restFor(exs[0].id))}</div>
       </div>
-      <button class="fin" data-fin="${ex.id}"><span aria-hidden="true">✓</span> Terminar ejercicio</button>`;
+      <button class="fin" data-fin="${ri}"><span aria-hidden="true">✓</span> Terminar ${multi ? "biserie" : "ejercicio"}</button>`;
     list.appendChild(card);
   });
 
-  list.querySelectorAll("input[data-w]").forEach(inp=>inp.onchange=()=>{
-    S.weights[inp.dataset.w] = inp.value;
-    save();
-  });
-  list.querySelectorAll("input[data-rep]").forEach(inp=>inp.onchange=()=>{
-    setRep(inp.dataset.rep, +inp.dataset.i, inp.value);
-    save();
-  });
+  list.querySelectorAll("input[data-w]").forEach(inp=>inp.onchange=()=>{ S.weights[inp.dataset.w] = inp.value; save(); });
+  list.querySelectorAll("input[data-rep]").forEach(inp=>inp.onchange=()=>{ setRep(inp.dataset.rep, +inp.dataset.i, inp.value); save(); });
+  // Lo que se ve en pantalla, aunque la rueda no haya guardado todavía.
+  const readSet = (card, id, i) => {
+    const inp = card.querySelector(`input[data-rep="${id}"][data-i="${i}"]`), wh = card.querySelector(`.wheel[data-id="${id}"][data-i="${i}"]`);
+    setRep(id, i, inp ? inp.value : wh ? wheelVal(wh) : repsVal(ALL[id], i));
+  };
   list.querySelectorAll(".chk").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.ex, i=+b.dataset.i;
-    const ex = ALL[id];
-    const card = b.closest(".ex"), inp = card.querySelector(`input[data-rep][data-i="${i}"]`), wh = card.querySelector(`.wheel[data-i="${i}"]`);
-    setRep(id, i, inp ? inp.value : wh ? wheelVal(wh) : repsVal(ex,i));   // lo que se ve, aunque la rueda no haya guardado todavía
+    const id = b.dataset.ex, i = +b.dataset.i, card = b.closest(".ex"), r = day.rows[+card.dataset.row], exs = curEx(r);
+    readSet(card, id, i);
     const arr = S.done[S.day][id] || [];
     arr[i] = !arr[i];
     S.done[S.day][id] = arr;
     save(); renderTrain();
-    $(`.chk[data-ex="${id}"][data-i="${i}"]`).focus({preventScroll:true});   // el redibujo reemplazó el botón
-    if(arr[i] && S.auto){
-      const n = arr.filter(Boolean).length;
-      if(n >= ex.sets) afterExercise(ex);
-      else startRest(`Entre series · ${ex.name} (${n}/${ex.sets})`, restSetFor(id));
+    $(`.ex[data-key="${card.dataset.key}"] .chk[data-ex="${id}"][data-i="${i}"]`).focus({preventScroll:true});   // el redibujo reemplazó el botón
+    if(!arr[i] || !S.auto) return;
+    // En una biserie el descanso arranca cuando esa vuelta está completa en todos sus ejercicios.
+    const rounds = Math.max(...exs.map(e => e.sets)), roundDone = k => exs.every(e => k >= e.sets || isDone(e, k));
+    if(exs.every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= e.sets)) afterRow(exs);
+    else if(roundDone(i)){
+      const n = [...Array(rounds).keys()].filter(roundDone).length;
+      startRest(`Entre series · ${names(r.opts[r.sel])} (${n}/${rounds})`, restSetFor(exs[0].id));
     }
+  });
+  list.querySelectorAll(".pill").forEach(b=>b.onclick=()=>{
+    const ri = +b.dataset.row, j = +b.dataset.opt;
+    setAlt(ri, j);
+    $(`.ex[data-key="${S.day}:${ri}"] .pill[data-opt="${j}"]`)?.focus({preventScroll:true});   // el redibujo reemplazó el botón
   });
   list.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{
     const inp = b.parentNode.querySelector("input"), id = inp.dataset.rep, i = +inp.dataset.i;
@@ -599,22 +772,28 @@ function renderTrain(){
   list.querySelectorAll(".wheel").forEach(bindWheel);
   syncWheels(list);
   list.querySelectorAll("[data-fin]").forEach(b=>b.onclick=()=>{
-    const ex = ALL[b.dataset.fin];
-    const card = b.closest(".ex");
-    for(let i=0;i<ex.sets;i++){
-      const inp = card.querySelector(`input[data-rep][data-i="${i}"]`), wh = card.querySelector(`.wheel[data-i="${i}"]`);
-      setRep(ex.id, i, inp ? inp.value : wh ? wheelVal(wh) : repsVal(ex,i));
-    }
-    S.done[S.day][ex.id] = Array(ex.sets).fill(true);
+    const card = b.closest(".ex"), exs = curEx(day.rows[+b.dataset.fin]);
+    exs.forEach(e=>{ for(let i=0;i<e.sets;i++) readSet(card, e.id, i); S.done[S.day][e.id] = Array(e.sets).fill(true); });
     save(); renderTrain();
-    $(`[data-fin="${ex.id}"]`).focus({preventScroll:true});
-    afterExercise(ex);
+    $(`.ex[data-key="${card.dataset.key}"] [data-fin]`).focus({preventScroll:true});
+    afterRow(exs);
   });
 }
 
-function afterExercise(ex){
+function afterRow(exs){
   if(allDone()){ stopRest(); window.scrollTo({top:document.body.scrollHeight,behavior:SMOOTH}); }
-  else startRest("Descanso tras " + ex.name, restFor(ex.id));
+  else startRest("Descanso tras " + exs.map(e => e.name).join(" + "), restFor(exs[0].id));
+}
+// Cambiar la alternativa elegida de una fila (deslizando su cabecera o tocando sus puntitos). Da la vuelta.
+function setAlt(ri, j){
+  const r = dayOf(S.day).rows[ri];
+  if(!r || r.opts.length < 2) return;
+  j = (j + r.opts.length) % r.opts.length;
+  if(j === r.sel) return;
+  const dx = j > r.sel ? 16 : -16;
+  r.sel = j; save(); renderTrain();
+  enter($(`.ex[data-key="${S.day}:${ri}"] .info`), dx);
+  say(`Ahora: ${names(r.opts[j])}`);
 }
 
 function flash(btn, text){
@@ -628,7 +807,7 @@ function flash(btn, text){
 function saveSession(){
   const day = S.day, ex = {};
   let any = false;
-  PLAN[day].forEach(e=>{
+  dayAllEx(dayOf(day)).forEach(e=>{   // con todas las alternativas: si tildaste algo y después cambiaste, también se guarda
     const done = S.done[day][e.id] || [];
     const sets = [];
     for(let i=0;i<e.sets;i++) if(done[i]) sets.push(repsVal(e,i));
@@ -653,7 +832,7 @@ $("#finish").onclick = ()=>{
   // Lo guardado pasa al historial: desde ahí sale el peso de la próxima vez (con tus correcciones).
   for(const id in S.log[S.log.length-1].ex) delete S.weights[id];
   S.done[day] = {}; S.reps[day] = {};
-  S.day = day==="A" ? "B" : "A";
+  S.day = nextDay(day).id;
   S.bwDraft = ""; $("#bw").value = "";
   const ok = save(); renderTrain();
   if(ok) flash($("#finish"), "Sesión guardada ✓");
@@ -661,29 +840,36 @@ $("#finish").onclick = ()=>{
   window.scrollTo({top:0,behavior:SMOOTH});
 };
 $("#clear").onclick = ()=>twoStep($("#clear"), "¿Seguro? Tocá de nuevo", ()=>{ S.done[S.day] = {}; S.reps[S.day] = {}; save(); renderTrain(); });
+// Pasar al día anterior (-1) o siguiente (+1): flechas de la franja o deslizando.
+function goDay(dir){
+  const ds = S.plan.days, j = dayIdx() + dir;
+  if(j < 0 || j >= ds.length) return;
+  S.day = ds[j].id; save(); renderTrain();
+  enter($("#list"), dir * 16);   // el día siguiente entra desde la derecha
+  say(ds[j].name);
+}
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
-  if(t.dataset.day === S.day) return;
-  const dx = t.dataset.day === "B" ? 16 : -16;   // B entra desde la derecha, A desde la izquierda
   const hadFocus = document.activeElement === t;
-  S.day = t.dataset.day; save(); renderTrain();
-  enter($("#list"), dx);
-  say(`Día ${S.day}`);
-  if(hadFocus) $(".tab:not(:disabled)").focus();   // la flecha tocada se apagó: el foco pasa a la otra
+  goDay(+t.dataset.dir);
+  if(hadFocus && t.disabled) $(".tab:not(:disabled)")?.focus();   // la flecha tocada se apagó: el foco pasa a la otra
 });
-// Deslizar con el dedo cambia de día: hacia la izquierda va a B, hacia la derecha vuelve a A.
+// Deslizar con el dedo: sobre la cabecera de un ejercicio con alternativas cambia el ejercicio;
+// en cualquier otro lugar cambia el día. Hacia la izquierda = siguiente.
 let swipe = null;
 $("#vTrain").addEventListener("touchstart", e=>{
-  const t = e.touches[0];
-  swipe = e.touches.length === 1 && !e.target.closest(".wheel, input, textarea")
+  const t = e.touches[0], head = e.target.closest(".ex > summary");
+  swipe = e.touches.length === 1 && !e.target.closest(".wheel, input, textarea, select")
     && t.clientX > 24 && t.clientX < innerWidth - 24   // los bordes son del gesto "atrás" del teléfono
-    ? {x: t.clientX, y: t.clientY} : null;
+    ? {x: t.clientX, y: t.clientY, row: head && +head.parentNode.dataset.alts > 1 ? +head.parentNode.dataset.row : null} : null;
 }, {passive:true});
 $("#vTrain").addEventListener("touchend", e=>{
   if(!swipe) return;
-  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, s = swipe;
   swipe = null;
   if(Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;   // corto o más vertical que horizontal: es scroll
-  $(`.tab[data-day="${dx < 0 ? "B" : "A"}"]`).click();
+  const dir = dx < 0 ? 1 : -1;
+  if(s.row !== null) setAlt(s.row, dayOf(S.day).rows[s.row].sel + dir);
+  else goDay(dir);
 }, {passive:true});
 $("#auto").onchange = ()=>{ S.auto = $("#auto").checked; save(); };
 $("#bw").onchange = ()=>{ S.bwDraft = $("#bw").value; save(); $("#bw").setAttribute("aria-invalid", bwBad()); updateBwHint(); };
@@ -786,11 +972,11 @@ function spark(vals, caption, neutral){
   const line = pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
   const lp = pts[pts.length-1];
   const trendUp = vals[vals.length-1] >= vals[0];
-  const col = neutral ? "#ff6b35" : (trendUp ? "#3ecf8e" : "#ff6b6b");
+  const col = neutral ? "var(--acc)" : (trendUp ? "var(--ok-ink)" : "var(--bad-ink)");   // por estilo: los atributos de SVG no aceptan var()
   return `<div class="spk"><div class="cap">${caption}</div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${caption}">
-      <polyline points="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="4" fill="${col}"/>
+      <polyline points="${line}" fill="none" style="stroke:${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <circle cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="4" style="fill:${col}"/>
     </svg></div>`;
 }
 function suggest(e, h){
@@ -853,8 +1039,8 @@ function demoLog(){
   for(let d = 0, n = 0; d < 56; d++){
     const t = new Date(day0); t.setDate(day0.getDate() + d);
     if(![1,3,5].includes(t.getDay())) continue;
-    const day = n % 2 ? "B" : "A", ex = {};
-    PLAN[day].forEach(e=>{
+    const dd = DEFAULT_PLAN.days[n % 2], day = dd.id, ex = {};
+    dayEx(dd).forEach(e=>{
       const step = e.unit === "seg" ? 5 : 1, k = seen[e.id] = (seen[e.id] || 0) + 1, r = reps[e.id] ?? e.min;
       // una vez sí y una vez no, la última serie sale con una repetición menos
       const sets = Array.from({length:e.sets}, (_,i)=> i === e.sets-1 && k % 2 ? r - step : r);
@@ -866,6 +1052,16 @@ function demoLog(){
     n++;
   }
   return out;
+}
+
+// Una copia es la lista de sesiones (copias viejas) o {log, plan, custom}: con la rutina y los ejercicios propios.
+const backup = () => ({log: S.log, plan: S.plan, custom: S.custom});
+function readBackup(raw){
+  const d = Array.isArray(raw) ? {log: raw} : (raw && typeof raw === "object" ? raw : {});
+  const custom = cleanCustom(d.custom);
+  Object.assign(ALL, custom);   // antes de leer las sesiones, así las de ejercicios propios no se descartan
+  const log = cleanLog(d.log);
+  return log && log.length ? {log, custom, plan: cleanPlan(d.plan)} : null;
 }
 
 function cleanLog(raw){
@@ -882,7 +1078,7 @@ function cleanLog(raw){
       ex[id] = {kg: x.kg==null ? null : (Number(x.kg)||0), sets};
     }
     if(Object.keys(ex).length){
-      const item = {date:new Date(s.date).toISOString(), day: s.day==="B"?"B":"A", ex};
+      const item = {date:new Date(s.date).toISOString(), day: typeof s.day === "string" && /^[\w-]{1,20}$/.test(s.day) ? s.day : "A", ex};
       const bw = bwVal(Number(s.bw));
       if(bw) item.bw = bw;
       out.push(item);
@@ -898,7 +1094,7 @@ let editDraft = {};    // lo que ya escribiste en el editor, por nombre de campo
 const focusEdit = d => $(`[data-edit="${d}"]`)?.focus();
 addEventListener("beforeunload", e => { if(Object.keys(editDraft).length) e.preventDefault(); });
 // Ejercicios del día más cualquier otro que ya tenga la sesión, para no perderlo al guardar.
-const editList = s => [...PLAN[s.day], ...Object.keys(s.ex).map(id=>ALL[id]).filter(e=>!PLAN[s.day].includes(e))];
+const editList = s => { const base = dayOf(s.day) ? dayAllEx(dayOf(s.day)) : []; return [...base, ...Object.keys(s.ex).map(id=>ALL[id]).filter(e=>!base.includes(e))]; };
 
 function editForm(s){
   const val = (name, orig) => String(editDraft[name] ?? orig).replace(/"/g, "&quot;");
@@ -971,14 +1167,17 @@ function renderDash(){
         tile("Cambio total (kg)", (tot>0?"+":"") + nf(tot), `<span class="d nu">${bws.length} ${bws.length===1?"registro":"registros"}</span>`) +
         `</div>` + spark(bws.slice(-20).map(x=>x.bw), "Peso corporal por sesión", true) + `</div>`;
     }
-    ["A","B"].forEach(d=>{
-      const cards = PLAN[d].map(exCard).join("");
-      if(cards) html += `<h2>Día ${d}</h2>` + cards;
+    const shown = new Set();   // cada ejercicio una sola vez, en el primer día donde aparece
+    S.plan.days.forEach(d=>{
+      const cards = dayAllEx(d).filter(e => !shown.has(e.id) && shown.add(e.id)).map(exCard).join("");
+      if(cards) html += `<h2>${d.name}</h2>` + cards;
     });
+    const others = Object.values(ALL).filter(e => !shown.has(e.id)).map(exCard).join("");   // con historial pero fuera de la rutina
+    if(others) html += `<h2>Otros ejercicios</h2>` + others;
     html += `<h2>Historial</h2><div class="dcard" style="padding:4px 14px">`;
     S.log.slice(-10).reverse().forEach(s=>{
       const n = Object.keys(s.ex).length;
-      html += `<div class="hrow"><div class="hx">${fdate(s.date)} · Día ${s.day}
+      html += `<div class="hrow"><div class="hx">${fdate(s.date)} · ${dayName(s.day)}
         <small>${n} ${n===1?"ejercicio":"ejercicios"} · volumen ${nf(sessVol(s))} kg${s.bw>0 ? " · peso " + nf(s.bw) + " kg" : ""}</small></div>
         <button data-edit="${s.date}" aria-label="Editar sesión del ${fdate(s.date)}">Editar</button>
         <button data-del="${s.date}" aria-label="Borrar sesión del ${fdate(s.date)}">Borrar</button></div>`;
@@ -1025,14 +1224,14 @@ function renderDash(){
   const msg = t => { $("#bkMsg").textContent = t; say(t); };
   $("#bkFile").onclick = ()=>{
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(S.log, null, 2)], {type:"application/json"}));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup(), null, 2)], {type:"application/json"}));
     a.download = `rutina-barra-${new Date().toLocaleDateString("sv")}.json`;   // "sv" da AAAA-MM-DD en hora local
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href), 60000);   // iOS puede leer el archivo tarde
     msg("Copia descargada ✓");
   };
   $("#bkCopy").onclick = ()=>{
-    const txt = JSON.stringify(S.log);
+    const txt = JSON.stringify(backup());
     const ta = $("#bkTxt");
     const fallback = ()=>{ ta.value = txt; ta.focus(); ta.select(); msg("Seleccioná todo el texto y copialo."); };
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1040,33 +1239,137 @@ function renderDash(){
     }else fallback();
   };
   $("#bkRest").onclick = ()=>{
-    let c = null;
-    try{ c = cleanLog(JSON.parse($("#bkTxt").value)); }catch(e){}
-    if(!c || !c.length){ msg("No se pudo leer esa copia. Pegá el texto completo que copiaste con “Copiar tus datos”."); return; }
-    const go = ()=>{ S.log = c; save(); renderDash(); $(".bk").open = true; msg("Restaurado ✓"); };
+    let data = null;
+    try{ data = readBackup(JSON.parse($("#bkTxt").value)); }catch(e){}
+    if(!data){ msg("No se pudo leer esa copia. Pegá el texto completo que copiaste con “Copiar tus datos”."); return; }
+    const go = ()=>{
+      Object.assign(S.custom, data.custom); if(data.plan) S.plan = data.plan; fixDay();   // copias viejas: la rutina actual queda
+      S.log = data.log; save(); renderDash(); $(".bk").open = true; msg("Restaurado ✓");
+    };
     if(S.log.length) twoStep($("#bkRest"), "¿Reemplazar todo tu historial por la copia? Tocá de nuevo", go);
     else go();
   };
+}
+
+/* ================= Editar la rutina ================= */
+let rDay = null;   // día que se está editando en el menú
+function renderRutina(){
+  if(!dayOf(rDay)) rDay = S.day;
+  const v = $("#vRutina"), d = dayOf(rDay), last = d.rows.length - 1;
+  const pick = first => `<option value="">${first}</option>` + Object.values(ALL)
+    .sort((a, b) => a.name.localeCompare(b.name, "es")).map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+  const adder = (attr, first, label) => `<div class="radd"><select name="exercise" ${attr} aria-label="${label}">${pick(first)}</select><button class="rbtn" aria-label="Agregar: ${label}">Agregar</button></div>`;
+  v.innerHTML = `
+    <h2 style="margin-top:0">Editar rutina</h2>
+    <div class="rbar">
+      <select id="rDay" name="day" aria-label="Día que estás editando">${S.plan.days.map(x => `<option value="${x.id}" ${x.id === rDay ? "selected" : ""}>${x.name}</option>`).join("")}</select>
+      <button class="rbtn" id="rAddDay">+ Día</button>
+    </div>
+    <label class="rlab">Nombre del día <input id="rName" name="dayName" maxlength="30" autocomplete="off" value="${d.name}"></label>
+    ${d.rows.map((r, i) => `
+      <div class="rrow">
+        <div class="rhead"><b>Fila ${i+1}</b>
+          <button class="rbtn" data-mv="${i}" data-by="-1" aria-label="Subir fila ${i+1}" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="rbtn" data-mv="${i}" data-by="1" aria-label="Bajar fila ${i+1}" ${i === last ? "disabled" : ""}>↓</button>
+          <button class="rbtn" data-delrow="${i}" aria-label="Quitar fila ${i+1}">Quitar</button></div>
+        ${r.opts.map((o, j) => `
+          <div class="ropt"><span class="rtag">${j ? `Alternativa ${j}` : "Ejercicio"}${o.length > 1 ? " · biserie" : ""}</span>
+            <div class="chips">${o.map((id, k) => `<span class="chip">${ALL[id].name}<button data-rm="${i},${j},${k}" aria-label="Quitar ${ALL[id].name}">×</button></span>`).join("")}</div>
+            ${adder(`data-addx="${i},${j}"`, "Sumar en biserie…", "Sumar un ejercicio a esta opción, en biserie")}
+          </div>`).join("")}
+        ${adder(`data-addopt="${i}"`, "Agregar alternativa…", `Agregar una alternativa a la fila ${i+1}`)}
+      </div>`).join("") || `<p class="sub">Este día todavía no tiene ejercicios.</p>`}
+    ${adder(`data-addrow="1"`, "Agregar fila…", "Agregar una fila con un ejercicio")}
+    <details class="bk">
+      <summary>Crear un ejercicio nuevo</summary>
+      <label class="rlab" style="margin-top:12px">Nombre <input id="nName" name="exName" maxlength="40" autocomplete="off" placeholder="ej. Remo con mancuerna…"></label>
+      <div class="rbar">
+        <label class="rlab" style="flex:1">Series <input id="nSets" name="sets" type="number" inputmode="numeric" min="1" max="10" value="3"></label>
+        <label class="rlab" style="flex:1">Desde <input id="nMin" name="min" type="number" inputmode="numeric" min="1" max="300" value="8"></label>
+        <label class="rlab" style="flex:1">Hasta <input id="nMax" name="max" type="number" inputmode="numeric" min="1" max="300" value="12"></label>
+      </div>
+      <label class="rlab">Tipo <select id="nType" name="type"><option value="peso">Repeticiones con peso (kg)</option><option value="libre">Repeticiones sin peso</option><option value="seg">Por tiempo (segundos)</option></select></label>
+      <p class="edmsg" id="nMsg" role="status"></p>
+      <button class="btn" id="nCreate">Crear y agregar a ${d.name}</button>
+    </details>
+    ${S.plan.days.length > 1 ? `<button class="btn ghost" id="rDelDay">Borrar ${d.name}</button>` : ""}
+    <a class="btn" href="#train" style="display:block;text-align:center;text-decoration:none;margin-top:14px">Listo</a>`;
+
+  // Cada cambio redibuja el menú: el foco vuelve al control equivalente (focus = selector).
+  const done = (text, focus) => { save(); renderRutina(); if(text) say(text); if(focus) v.querySelector(focus)?.focus(); };
+  $("#rDay").onchange = e => { rDay = e.target.value; renderRutina(); $("#rDay").focus(); };
+  $("#rAddDay").onclick = () => {
+    const id = "d" + Date.now().toString(36), n = S.plan.days.length;
+    S.plan.days.push({id, name: n < 26 ? `Día ${String.fromCharCode(65 + n)}` : `Día ${n + 1}`, rows: []});
+    fixDay(); rDay = id; done("Día agregado", "#rDay");
+  };
+  $("#rName").onchange = e => { d.name = clean(e.target.value).slice(0, 30) || d.name; done(); };
+  v.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.mv, j = i + (+b.dataset.by);
+    [d.rows[i], d.rows[j]] = [d.rows[j], d.rows[i]];
+    done(`Fila movida a la posición ${j + 1}`);
+    v.querySelector(`[data-mv="${j}"][data-by="${b.dataset.by}"]:not(:disabled)`)?.focus();
+  });
+  v.querySelectorAll("[data-delrow]").forEach(b => b.onclick = () => twoStep(b, "¿Seguro?", () => { d.rows.splice(+b.dataset.delrow, 1); done("Fila quitada", "[data-addrow]"); }));
+  v.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => twoStep(b, "¿Quitar?", () => {
+    const [i, j, k] = b.dataset.rm.split(",").map(Number), r = d.rows[i];
+    r.opts[j].splice(k, 1);
+    if(!r.opts[j].length) r.opts.splice(j, 1);           // opción vacía: se va
+    if(!r.opts.length) d.rows.splice(i, 1);              // fila vacía: se va
+    else r.sel = Math.min(r.sel, r.opts.length - 1);
+    done("Ejercicio quitado", r.opts[j] ? `[data-addx="${i},${j}"]` : r.opts.length ? `[data-addopt="${i}"]` : "[data-addrow]");
+  }));
+  // Agregar: se elige en el menú y se confirma con el botón (moverse por el menú con el teclado no agrega nada).
+  v.querySelectorAll(".radd button").forEach(b => b.onclick = () => {
+    const s = b.previousElementSibling, id = s.value;
+    if(!id){ s.focus(); return say("Elegí un ejercicio primero"); }
+    if(s.dataset.addx){
+      const [i, j] = s.dataset.addx.split(",").map(Number), o = d.rows[i].opts[j];
+      if(!o.includes(id)) o.push(id);
+      return done("Agregado en biserie", `[data-addx="${s.dataset.addx}"]`);
+    }
+    if(s.dataset.addopt){ d.rows[+s.dataset.addopt].opts.push([id]); return done("Alternativa agregada", `[data-addopt="${s.dataset.addopt}"]`); }
+    d.rows.push({opts: [[id]], sel: 0}); done("Fila agregada", "[data-addrow]");
+  });
+  $("#nCreate").onclick = () => {
+    const err = (t, el) => { $("#nMsg").textContent = t; el.focus(); };
+    const name = clean($("#nName").value), sets = +$("#nSets").value, min = +$("#nMin").value, max = +$("#nMax").value, type = $("#nType").value;
+    if(!name) return err("Escribí un nombre para el ejercicio.", $("#nName"));
+    if(!(sets >= 1 && sets <= 10)) return err("Las series van de 1 a 10.", $("#nSets"));
+    if(!(min >= 1 && min <= 300)) return err("El mínimo va de 1 a 300.", $("#nMin"));
+    if(!(max >= min && max <= 300)) return err("El máximo tiene que ser igual o mayor que el mínimo, hasta 300.", $("#nMax"));
+    const id = "c" + Date.now().toString(36);
+    const e = cleanCustom({[id]: {name, sets, min, max, unit: type === "seg" ? "seg" : undefined, noWeight: type !== "peso"}})[id];
+    S.custom[id] = e; ALL[id] = e;
+    d.rows.push({opts: [[id]], sel: 0});
+    done(`${name} creado y agregado a ${d.name}`, "[data-addrow]");
+  };
+  if($("#rDelDay")) $("#rDelDay").onclick = () => twoStep($("#rDelDay"), "¿Seguro? Tocá de nuevo", () => {
+    S.plan.days = S.plan.days.filter(x => x.id !== d.id);
+    fixDay(); rDay = S.day; done(`${d.name} borrado`, "#rDay");
+  });
 }
 
 /* ================= Navegación ================= */
 function showView(v){
   $("#vTrain").hidden = v!=="train";
   $("#vDash").hidden = v!=="dash";
+  $("#vRutina").hidden = v!=="rutina";
   document.querySelectorAll(".navb").forEach(b=>{
     const on = b.dataset.view===v;
     b.classList.toggle("on", on);
     if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
   });
-  if(v==="dash") renderDash(); else renderTrain();
+  if(v==="dash") renderDash(); else if(v==="rutina"){ rDay = S.day; renderRutina(); } else renderTrain();
   window.scrollTo({top:0});
 }
-// La vista vive en el hash (#dash) para que recargar y "atrás" funcionen.
-const route = ()=>showView(location.hash==="#dash" ? "dash" : "train");
+// La vista vive en el hash (#dash, #rutina) para que recargar y "atrás" funcionen.
+const VIEWS = {"#dash":"dash", "#rutina":"rutina"};
+const route = ()=>showView(VIEWS[location.hash] || "train");
 addEventListener("hashchange", ()=>{
   route();
-  const dash = location.hash === "#dash";
-  enter(dash ? $("#vDash") : $("#vTrain"), dash ? 16 : -16);   // cada vista entra desde el lado de su pestaña
+  const v = VIEWS[location.hash] || "train";
+  enter($({train:"#vTrain", dash:"#vDash", rutina:"#vRutina"}[v]), v === "train" ? -16 : 16);   // Entrenar entra desde la izquierda, lo demás desde la derecha
 });
 
 load();
