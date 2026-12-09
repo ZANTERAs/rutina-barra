@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rutina Barra</title>
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5F4EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,30 +13,30 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
-  /* ===== Tokens estilo iOS: modo claro (por defecto) y oscuro según el teléfono ===== */
+  /* ===== Tokens: grises cálidos, texto crema y acento coral. Claro por defecto, oscuro según el teléfono ===== */
   :root{
-    --bg:#F2F2F7; --card:#FFFFFF; --fill:#E5E5EA; --band:#D1D1D6; --line:#C6C6C8;
-    --txt:#000000; --mut:#6E6E73; --ter:#8E8E93;
-    --acc:#007AFF; --ok:#34C759; --warn:#FF9500; --bad:#FF3B30;
-    --acc-bg:#0071E3;    /* azul para fondos con texto blanco: contraste 4,7 (#007AFF da 4,0) */
-    --ok-ink:#1E7B34; --bad-ink:#D70015;   /* verde y rojo para TEXTO en claro: contraste 5,3 y 5,4 (los de iOS dan 2,2 y 3,5) */
-    --seg:#FFFFFF;       /* segmento elegido del control segmentado */
-    --bar:rgba(249,249,249,.8);
+    --bg:#F5F4EE; --card:#FFFFFF; --fill:#EDEBE4; --band:#DDDAD0; --line:#E3E0D7;
+    --txt:#141413; --mut:#6B6962; --ter:#99968D;
+    --acc:#A64F33;       /* coral para texto en claro: contraste 5,6 sobre blanco y 4,7 sobre gris (el coral brillante da 3,1) */
+    --ok:#4E7D3A; --bad:#B3261E; --ok-ink:#4E7D3A; --bad-ink:#B3261E;
+    --seg:#EDEBE4;       /* pestaña elegida de la barra de abajo */
+    --bar:rgba(255,255,255,.88);
+    --serif:ui-serif,"New York","Iowan Old Style","Palatino Linotype",Georgia,serif;
     color-scheme:light dark;
   }
   @media (prefers-color-scheme:dark){:root{
-    --bg:#000000; --card:#1C1C1E; --fill:#2C2C2E; --band:#3A3A3C; --line:#38383A;
-    --txt:#FFFFFF; --mut:#98989D; --ter:#636366;
-    --acc:#0A84FF; --ok:#30D158; --warn:#FF9F0A; --bad:#FF453A;
-    --ok-ink:#30D158; --bad-ink:#FF453A;
-    --seg:#636366;
-    --bar:rgba(28,28,30,.8);
+    --bg:#161615; --card:#222220; --fill:#2D2D2B; --band:#3B3A37; --line:#363532;
+    --txt:#F5F4EE; --mut:#A6A39A; --ter:#77756D;
+    --acc:#D97757;
+    --ok:#8FB573; --bad:#E5786D; --ok-ink:#8FB573; --bad-ink:#E5786D;
+    --seg:#161615;
+    --bar:rgba(44,44,42,.88);
   }}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))} /* que #bar no tape el campo con foco */
+  html{scroll-padding-bottom:calc(170px + env(safe-area-inset-bottom))} /* que las barras de abajo no tapen el campo con foco */
   html,body{margin:0;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",Roboto,sans-serif}
-  body{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(130px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  body{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(180px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
   main{max-width:520px;margin:0 auto}
   [hidden]{display:none!important}
   .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -44,19 +44,24 @@
   button,.navb,summary{cursor:pointer}
   /* Hover más marcado que el reposo: oscurece en modo claro, aclara en oscuro */
   @media (hover:hover){:is(button,.navb,.editbtn,a.btn):hover{filter:brightness(.92)}}
-  @media (hover:hover) and (prefers-color-scheme:dark){:is(button,.navb,.editbtn,a.btn):hover{filter:brightness(1.25)}}
+  @media (hover:hover) and (prefers-color-scheme:dark){:is(button,.navb,.editbtn,a.btn):hover{filter:brightness(1.25)}
+    :is(.btn:not(.ghost),.fin,.pill.on):hover{filter:brightness(.88)}}   /* los botones crema ya son casi blancos: se oscurecen */
   button:active,.navb:active{opacity:.7}   /* como iOS: al tocar, el control se atenúa */
   @media (hover:hover){:is(.wheel:not(.on),input:not([aria-invalid="true"]),textarea,select):hover{border-color:var(--ter)}}
   :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   h1,h2{text-wrap:balance}
-  h1{font-size:28px;font-weight:700;letter-spacing:.2px;margin:4px 0 2px}   /* título grande */
-  h2{font-size:20px;font-weight:700;margin:24px 0 10px}
+  h1{font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:-.2px;line-height:1.15;margin:6px 0 4px}   /* título grande, serif */
+  h2{font-family:var(--serif);font-size:22px;font-weight:400;margin:26px 0 10px}
   .sub{color:var(--mut);font-size:15px;margin:0 0 14px}
 
-  /* Control segmentado (Entrenar / Dashboard) */
-  .nav{display:flex;gap:2px;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:16px}
-  .navb{flex:1;min-height:40px;display:grid;place-items:center;border-radius:8px;color:var(--txt);font-size:15px;font-weight:600;text-decoration:none}
-  .navb.on{background:var(--seg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  /* Barras flotantes de abajo: pestañas y, encima, el temporizador. Píldoras con borde sutil y desenfoque */
+  .float{position:fixed;left:50%;transform:translateX(-50%);width:min(520px, calc(100% - 32px));
+    background:var(--bar);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+  .nav{bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:30px;z-index:11}
+  .navb{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:24px;
+    color:var(--mut);font-size:12px;font-weight:600;text-decoration:none}
+  .navb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .navb.on{background:var(--seg);color:var(--txt)}   /* la elegida se distingue por el color, no solo por el fondo */
 
   /* Selector de día: un día por vez a todo el ancho; el nombre se desliza al cambiar */
   .days{display:flex;align-items:center;background:var(--card);border-radius:14px;color:var(--txt)}
@@ -65,7 +70,7 @@
   .tab:disabled{opacity:.3;cursor:default}
   .daywin{flex:1;overflow:hidden}
   .daytrack{display:flex}   /* ancho = cantidad de días × 100%, lo pone renderTrain */
-  .daytrack span{flex:1;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .daytrack span{flex:1;text-align:center;font-family:var(--serif);font-size:21px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (prefers-reduced-motion:no-preference){.days.ready .daytrack{transition:transform .48s cubic-bezier(.16,1,.3,1)}}
   .dots{display:flex;justify-content:center;gap:7px;margin:10px 0 12px}
   .dots i{width:7px;height:7px;border-radius:50%;background:var(--band)}
@@ -73,12 +78,12 @@
   .next{font-size:13px;color:var(--mut);margin:0 0 12px}
   .next b{color:var(--acc)}
   .auto{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px;color:var(--mut)}
-  .auto input{width:22px;height:22px;accent-color:var(--ok)}
+  .auto input{width:22px;height:22px;accent-color:var(--acc)}
 
   /* Tarjetas de ejercicio: superficie agrupada, sin borde (el verde marca la terminada) */
   .ex{background:var(--card);border:1.5px solid transparent;border-radius:16px;padding:14px;margin:0 0 12px;
     contain:layout paint}   /* al animar el alto, el navegador recalcula solo esta tarjeta */
-  .ex.done{border-color:var(--ok)}
+  .ex.done{border-color:var(--acc)}
   /* Cabecera: [título, series, descripción] [imagen]; cerrada queda solo el título */
   .ex>summary{list-style:none;cursor:pointer;position:relative;display:flex;gap:10px;align-items:stretch;margin-bottom:12px;font-weight:400;font-size:14px}
   .ex>summary::-webkit-details-marker{display:none}
@@ -138,7 +143,7 @@
   /* ✓ como círculo de selección de iOS: anillo azul vacío, verde lleno al tildar */
   .chk{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid var(--acc);
     background:transparent;color:transparent;font-size:18px;font-weight:700}
-  .chk.on{background:var(--ok);border-color:var(--ok);color:#000}
+  .chk.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 
   /* Ruedas horizontales: 3 valores visibles, el del centro es el elegido. 144px = ancho de − número + */
   .rests{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -154,8 +159,8 @@
     font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
   /* − y + : botones grises con el símbolo en azul */
   .st{width:44px;height:44px;border-radius:12px;border:0;background:var(--fill);color:var(--acc);font-size:22px;font-weight:500}
-  .fin{width:100%;margin-top:12px;min-height:50px;padding:13px;border-radius:12px;border:0;background:var(--acc-bg);color:#fff;font-size:17px;font-weight:600}
-  .ex.done .fin{background:transparent;border:1.5px solid var(--ok);color:var(--ok-ink)}
+  .fin{width:100%;margin-top:12px;min-height:50px;padding:13px;border-radius:9999px;border:0;background:var(--txt);color:var(--bg);font-size:17px;font-weight:600}
+  .ex.done .fin{background:transparent;border:1.5px solid var(--acc);color:var(--acc)}
 
   .bwrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:4px}
   .bwrow label{flex:1;font-size:17px;font-weight:500}
@@ -165,19 +170,16 @@
   .bwhint.err{color:var(--bad-ink)}
   #bw[aria-invalid="true"]{border-color:var(--bad)}
   .neu{color:var(--mut)}
-  /* Botón principal: azul lleno. Secundario: gris con texto azul */
-  .btn{width:100%;min-height:50px;padding:14px;border-radius:12px;border:0;background:var(--acc-bg);color:#fff;
+  /* Botón principal: color del texto como fondo (crema en oscuro, casi negro en claro). Secundario: gris con texto coral */
+  .btn{width:100%;min-height:50px;padding:14px;border-radius:9999px;border:0;background:var(--txt);color:var(--bg);
     font-size:17px;font-weight:600;margin-top:4px}
   .btn.ghost{background:var(--fill);color:var(--acc);margin-top:10px}
 
-  /* Barra del temporizador: translúcida, como las barras de iOS */
-  #bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-    background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-    border-top:.5px solid var(--line);display:flex;align-items:center;gap:10px;z-index:10}
-  #bar.end{background:color-mix(in srgb, var(--ok) 25%, var(--card))}
+  #bar{bottom:calc(88px + env(safe-area-inset-bottom));padding:8px 8px 8px 20px;border-radius:30px;display:flex;align-items:center;gap:8px;z-index:10}
+  #bar.end{background:color-mix(in srgb, var(--acc) 22%, var(--card));border-color:var(--acc)}
   .binfo{flex:1;min-width:0}
   #bl{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #bt{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+  #bt{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
   #bar button{min-height:44px;padding:10px 16px;border-radius:9999px;border:0;background:var(--fill);color:var(--acc);font-size:15px;font-weight:600}
 
   details{background:var(--card);border-radius:16px;padding:14px;margin-top:18px}
@@ -224,8 +226,8 @@
 
   /* Botón de editar rutina (arriba a la derecha) y su menú */
   .toph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .editbtn{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
-    background:var(--fill);color:var(--acc);text-decoration:none;font-size:20px}
+  .editbtn{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);
+    background:var(--fill);color:var(--txt);text-decoration:none;font-size:20px}
   #vRutina select,#vRutina input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid transparent;
     background:var(--fill);color:var(--txt);font-size:17px;width:100%}
   .rbar{display:flex;gap:8px;margin-bottom:10px}
@@ -247,21 +249,21 @@
   /* Alternativas dentro de la tarjeta: botones con el nombre (en la cabecera los puntitos solo indican) */
   .altpick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
   .pill{min-height:44px;padding:8px 14px;border:0;border-radius:9999px;background:var(--fill);color:var(--txt);font-size:14px;font-weight:500}
-  .pill.on{background:var(--acc-bg);color:#fff}
+  .pill.on{background:var(--txt);color:var(--bg)}
 </style>
 </head>
 <body>
+<!-- Pestañas primero en el orden de teclado; en pantalla están fijas abajo -->
+<nav class="nav float" aria-label="Secciones">
+  <a class="navb on" href="#train" data-view="train" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Entrenar</a>
+  <a class="navb" href="#dash" data-view="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>Dashboard</a>
+</nav>
 <main>
   <header class="toph">
     <h1>Rutina full body · Barra</h1>
     <a class="editbtn" href="#rutina" aria-label="Editar rutina"><span aria-hidden="true">✎</span></a>
   </header>
   <p class="sub">Lun · Mié · Vie — alterná A y B</p>
-
-  <nav class="nav" aria-label="Secciones">
-    <a class="navb on" href="#train" data-view="train" aria-current="page">Entrenar</a>
-    <a class="navb" href="#dash" data-view="dash">Dashboard</a>
-  </nav>
 
   <section id="vTrain">
     <div class="days" role="group" aria-label="Día de entrenamiento">
@@ -303,7 +305,7 @@
   <section id="vRutina" hidden></section>
 </main>
 
-<div id="bar" hidden>
+<div id="bar" class="float" hidden>
   <div class="binfo"><div id="bl"></div><div id="bt">0:00</div></div>
   <button id="b30">+30&nbsp;s</button>
   <button id="bskip">Saltar</button>
@@ -1247,7 +1249,9 @@ function renderDash(){
       Object.assign(S.custom, data.custom); if(data.plan) S.plan = data.plan; fixDay();   // copias viejas: la rutina actual queda
       S.log = data.log; save(); renderDash(); $(".bk").open = true; msg("Restaurado ✓");
     };
-    if(S.log.length) twoStep($("#bkRest"), "¿Reemplazar todo tu historial por la copia? Tocá de nuevo", go);
+    if(S.log.length || data.plan) twoStep($("#bkRest"), data.plan
+      ? "¿Reemplazar tu historial y tu rutina por la copia? Tocá de nuevo"
+      : "¿Reemplazar todo tu historial por la copia? Tocá de nuevo", go);
     else go();
   };
 }
@@ -1257,7 +1261,9 @@ let rDay = null;   // día que se está editando en el menú
 function renderRutina(){
   if(!dayOf(rDay)) rDay = S.day;
   const v = $("#vRutina"), d = dayOf(rDay), last = d.rows.length - 1;
-  const pick = first => `<option value="">${first}</option>` + Object.values(ALL)
+  // Un ejercicio va una sola vez por día: sus tildes y repeticiones se guardan por ejercicio, no por fila.
+  const inDay = new Set(d.rows.flatMap(r => r.opts.flat()));
+  const pick = first => `<option value="">${first}</option>` + Object.values(ALL).filter(e => !inDay.has(e.id))
     .sort((a, b) => a.name.localeCompare(b.name, "es")).map(e => `<option value="${e.id}">${e.name}</option>`).join("");
   const adder = (attr, first, label) => `<div class="radd"><select name="exercise" ${attr} aria-label="${label}">${pick(first)}</select><button class="rbtn" aria-label="Agregar: ${label}">Agregar</button></div>`;
   v.innerHTML = `
@@ -1297,7 +1303,7 @@ function renderRutina(){
     <a class="btn" href="#train" style="display:block;text-align:center;text-decoration:none;margin-top:14px">Listo</a>`;
 
   // Cada cambio redibuja el menú: el foco vuelve al control equivalente (focus = selector).
-  const done = (text, focus) => { save(); renderRutina(); if(text) say(text); if(focus) v.querySelector(focus)?.focus(); };
+  const done = (text, focus) => { opened.clear(); save(); renderRutina(); if(text) say(text); if(focus) v.querySelector(focus)?.focus(); };   // opened.clear(): las filas pueden haber cambiado de lugar
   $("#rDay").onchange = e => { rDay = e.target.value; renderRutina(); $("#rDay").focus(); };
   $("#rAddDay").onclick = () => {
     const id = "d" + Date.now().toString(36), n = S.plan.days.length;
@@ -1315,7 +1321,7 @@ function renderRutina(){
   v.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => twoStep(b, "¿Quitar?", () => {
     const [i, j, k] = b.dataset.rm.split(",").map(Number), r = d.rows[i];
     r.opts[j].splice(k, 1);
-    if(!r.opts[j].length) r.opts.splice(j, 1);           // opción vacía: se va
+    if(!r.opts[j].length){ r.opts.splice(j, 1); if(j < r.sel) r.sel--; }   // opción vacía: se va (la elegida sigue siendo la misma)
     if(!r.opts.length) d.rows.splice(i, 1);              // fila vacía: se va
     else r.sel = Math.min(r.sel, r.opts.length - 1);
     done("Ejercicio quitado", r.opts[j] ? `[data-addx="${i},${j}"]` : r.opts.length ? `[data-addopt="${i}"]` : "[data-addrow]");
@@ -1324,6 +1330,7 @@ function renderRutina(){
   v.querySelectorAll(".radd button").forEach(b => b.onclick = () => {
     const s = b.previousElementSibling, id = s.value;
     if(!id){ s.focus(); return say("Elegí un ejercicio primero"); }
+    if(inDay.has(id)){ s.focus(); return say("Ese ejercicio ya está en este día"); }
     if(s.dataset.addx){
       const [i, j] = s.dataset.addx.split(",").map(Number), o = d.rows[i].opts[j];
       if(!o.includes(id)) o.push(id);
