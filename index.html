@@ -231,6 +231,7 @@
   #vRutina select,#vRutina input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid transparent;
     background:var(--fill);color:var(--txt);font-size:17px;width:100%}
   .rbar{display:flex;gap:8px;margin-bottom:10px}
+  .setctl{display:flex;justify-content:flex-end;gap:8px;margin:2px 0 10px}
   .rbtn{flex:none;min-height:44px;min-width:44px;padding:8px 14px;border-radius:9999px;border:0;
     background:var(--fill);color:var(--acc);font-size:15px;font-weight:500}
   .rbtn:disabled{opacity:.3;cursor:default}
@@ -462,7 +463,7 @@ function figure(e){
 /* ================= Estado ================= */
 const KEY = "rutina-barra-v1";
 let S = {
-  day:"A", weights:{}, rest:{}, restSet:{}, auto:true, demo:[],   // demo: fechas de las sesiones de ejemplo
+  day:"A", weights:{}, rest:{}, restSet:{}, sets:{}, auto:true, demo:[],   // sets: series elegidas por ejercicio; demo: fechas de las sesiones de ejemplo
   done:{}, reps:{},  // por día: lo tildado y las repeticiones de la sesión en curso
   plan:null, custom:{},   // rutina editable y ejercicios propios
   log:[]            // [{date, day, ex:{id:{kg, sets:[reps,...]}}, bw?}]
@@ -491,6 +492,7 @@ const curEx = r => r.opts[r.sel].map(id => ALL[id]);                       // ej
 const dayEx = d => d.rows.flatMap(curEx);                                  // lo que se entrena hoy en ese día
 const dayAllEx = d => [...new Set(d.rows.flatMap(r => r.opts.flat()))].map(id => ALL[id]);   // con todas las alternativas
 const names = o => o.map(id => ALL[id].name).join(" + ");
+const setsOf = e => S.sets[e.id] ?? e.sets;   // series de un ejercicio: las que elegiste con + / − Serie, o las de la rutina
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ return false; } }
 
 /* ================= Helpers ================= */
@@ -640,7 +642,7 @@ function setRep(id,i,v){
   S.reps[S.day][id] = a;
 }
 function allDone(){
-  return dayEx(dayOf(S.day)).every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= e.sets);
+  return dayEx(dayOf(S.day)).every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= setsOf(e));
 }
 const isDone = (e, i) => !!(S.done[S.day][e.id] || [])[i];
 
@@ -652,7 +654,7 @@ function exBlock(ex, ri, multi){
     ? `Última vez (${fdate(l.date)}): <b>${(!ex.noWeight && l.kg) ? nf(l.kg)+" kg · " : ""}${l.sets.join(" / ")} ${u}</b>`
     : `Primera vez: todavía sin registro`;
   let rows = "";
-  for(let i=0;i<ex.sets;i++){
+  for(let i=0;i<setsOf(ex);i++){
     rows += `
       <div class="srow">${u === "seg"   // por tiempo: rueda de a 5 segundos
         ? `<span class="sn">Serie ${i+1}</span>${wheel("secs", `data-id="${ex.id}" data-i="${i}"`, `${ex.name}, serie ${i+1}, segundos`, repsVal(ex,i))}`
@@ -668,13 +670,17 @@ function exBlock(ex, ri, multi){
         </span>
       </div>`;
   }
-  return `${multi ? `<div class="subh">${ex.name}<span class="scheme">${ex.sets}×${ex.reps}</span></div>` : ""}
+  return `${multi ? `<div class="subh">${ex.name}<span class="scheme">${setsOf(ex)}×${ex.reps}</span></div>` : ""}
     <div class="lastl">${lastLine}</div>
     ${ex.noWeight ? "" : `
     <div class="wrow"><label for="w-${p}">Peso</label>
       <input id="w-${p}" name="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="ej. 20…" value="${comma(weightVal(ex))}" data-w="${ex.id}">
       <span class="u">kg</span></div>`}
-    ${rows}`;
+    ${rows}
+    <div class="setctl">
+      <button class="rbtn" data-sets="-1" data-id="${ex.id}" aria-label="Quitar una serie${of}" ${setsOf(ex) <= 1 ? "disabled" : ""}>− Serie</button>
+      <button class="rbtn" data-sets="1" data-id="${ex.id}" aria-label="Agregar una serie${of}" ${setsOf(ex) >= 10 ? "disabled" : ""}>+ Serie</button>
+    </div>`;
 }
 
 function renderTrain(){
@@ -695,15 +701,15 @@ function renderTrain(){
   list.innerHTML = day.rows.length ? "" : `<div class="empty">Este día todavía no tiene ejercicios. Agregalos con el botón ✎ de arriba.</div>`;
   day.rows.forEach((r, ri)=>{
     const exs = curEx(r), multi = exs.length > 1, key = `${S.day}:${ri}`;
-    const all = exs.every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= e.sets);
+    const all = exs.every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= setsOf(e));
     const figs = exs.filter(e => FIG[e.id]).map(figure).join("");
     // En la cabecera, puntitos (indican y se tocan); adentro, botones con el nombre para teclado y lector de pantalla.
     const alts = r.opts.length > 1 ? `<span class="alts" aria-hidden="true">${r.opts.map((o, j)=>
       `<i class="alt ${j === r.sel ? "on" : ""}" data-opt="${j}"></i>`).join("")}</span>` : "";
     const altpick = r.opts.length > 1 ? `<div class="altpick" role="group" aria-label="Alternativas">${r.opts.map((o, j)=>
       `<button class="pill ${j === r.sel ? "on" : ""}" data-row="${ri}" data-opt="${j}" aria-pressed="${j === r.sel}">${names(o)}</button>`).join("")}</div>` : "";
-    const scheme = multi ? `Biserie · ${exs.map(e => `${e.sets}×${e.reps}`).join(" + ")}`
-      : `${exs[0].sets} series · ${exs[0].reps}${/[a-z]/i.test(exs[0].reps) ? "" : " reps"}`;
+    const scheme = multi ? `Biserie · ${exs.map(e => `${setsOf(e)}×${e.reps}`).join(" + ")}`
+      : `${setsOf(exs[0])} series · ${exs[0].reps}${/[a-z]/i.test(exs[0].reps) ? "" : " reps"}`;
 
     const card = document.createElement("details");
     card.className = "ex" + (all ? " done" : "") + (opened.has(key) ? "" : " shut");
@@ -753,8 +759,8 @@ function renderTrain(){
     $(`.ex[data-key="${card.dataset.key}"] .chk[data-ex="${id}"][data-i="${i}"]`).focus({preventScroll:true});   // el redibujo reemplazó el botón
     if(!arr[i] || !S.auto) return;
     // En una biserie el descanso arranca cuando esa vuelta está completa en todos sus ejercicios.
-    const rounds = Math.max(...exs.map(e => e.sets)), roundDone = k => exs.every(e => k >= e.sets || isDone(e, k));
-    if(exs.every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= e.sets)) afterRow(exs);
+    const rounds = Math.max(...exs.map(e => setsOf(e))), roundDone = k => exs.every(e => k >= setsOf(e) || isDone(e, k));
+    if(exs.every(e => (S.done[S.day][e.id] || []).filter(Boolean).length >= setsOf(e))) afterRow(exs);
     else if(roundDone(i)){
       const n = [...Array(rounds).keys()].filter(roundDone).length;
       startRest(`Entre series · ${names(r.opts[r.sel])} (${n}/${rounds})`, restSetFor(exs[0].id));
@@ -772,11 +778,21 @@ function renderTrain(){
     save();
     say(`Serie ${i+1}: ${inp.value} ${unitOf(ALL[id])}`);
   });
+  // + / − Serie: queda guardado para ese ejercicio (la próxima vez arranca con esas series). De 1 a 10.
+  list.querySelectorAll("[data-sets]").forEach(b=>b.onclick=()=>{
+    const e = ALL[b.dataset.id], n = Math.min(10, Math.max(1, setsOf(e) + (+b.dataset.sets))), key = b.closest(".ex").dataset.key;
+    if(n === e.sets) delete S.sets[e.id]; else S.sets[e.id] = n;
+    ["done", "reps"].forEach(k => { const a = S[k][S.day][e.id]; if(a && a.length > n) a.length = n; });   // lo tildado en series quitadas no se guarda
+    save(); renderTrain();
+    const same = $(`.ex[data-key="${key}"] [data-sets="${b.dataset.sets}"][data-id="${e.id}"]`);   // el redibujo reemplazó el botón
+    (same && !same.disabled ? same : $(`.ex[data-key="${key}"] [data-sets][data-id="${e.id}"]:not(:disabled)`))?.focus({preventScroll:true});
+    say(`${e.name}: ${n} ${n === 1 ? "serie" : "series"}`);
+  });
   list.querySelectorAll(".wheel").forEach(bindWheel);
   syncWheels(list);
   list.querySelectorAll("[data-fin]").forEach(b=>b.onclick=()=>{
     const card = b.closest(".ex"), exs = curEx(day.rows[+b.dataset.fin]);
-    exs.forEach(e=>{ for(let i=0;i<e.sets;i++) readSet(card, e.id, i); S.done[S.day][e.id] = Array(e.sets).fill(true); });
+    exs.forEach(e=>{ for(let i=0;i<setsOf(e);i++) readSet(card, e.id, i); S.done[S.day][e.id] = Array(setsOf(e)).fill(true); });
     save(); renderTrain();
     $(`.ex[data-key="${card.dataset.key}"] [data-fin]`).focus({preventScroll:true});
     afterRow(exs);
@@ -813,7 +829,7 @@ function saveSession(){
   dayAllEx(dayOf(day)).forEach(e=>{   // con todas las alternativas: si tildaste algo y después cambiaste, también se guarda
     const done = S.done[day][e.id] || [];
     const sets = [];
-    for(let i=0;i<e.sets;i++) if(done[i]) sets.push(repsVal(e,i));
+    for(let i=0;i<setsOf(e);i++) if(done[i]) sets.push(repsVal(e,i));
     if(sets.length){
       any = true;
       ex[e.id] = {kg: e.noWeight ? null : (num(weightVal(e)) || 0), sets};
@@ -985,7 +1001,7 @@ function spark(vals, caption, neutral){
 function suggest(e, h){
   const last = h[h.length-1], prev = h.length>1 ? h[h.length-2] : null;
   const u = unitOf(e);
-  const full = last.sets.length >= e.sets && last.sets.every(r=>r >= e.max);
+  const full = last.sets.length >= setsOf(e) && last.sets.every(r=>r >= e.max);
   if(e.noWeight){
     if(full) return `Llegaste a ${e.max} ${u} en todas las series. Subí el reto: ${u==="seg" ? "sumá 5 segundos por serie" : "sumá 1–2 repeticiones"} o probá una variante más difícil.`;
     if(!prev) return `Primera sesión registrada. Buscá llegar a ${e.max} ${u} en todas las series.`;
@@ -995,7 +1011,7 @@ function suggest(e, h){
     return `Menos ${u} por serie que la vez anterior. Revisá descanso, sueño y técnica; si se repite, bajá un poco la exigencia.`;
   }
   if(!last.kg) return `Anotá el peso que usás en este ejercicio para poder seguir tu progreso.`;
-  if(full) return `Completaste ${e.sets}×${e.max} con ${nf(last.kg)} kg. La próxima sesión probá con ${nf(last.kg+e.inc)} kg${e.min<e.max ? ` y volvé a arrancar desde ${e.min} repeticiones` : ""}.`;
+  if(full) return `Completaste ${setsOf(e)}×${e.max} con ${nf(last.kg)} kg. La próxima sesión probá con ${nf(last.kg+e.inc)} kg${e.min<e.max ? ` y volvé a arrancar desde ${e.min} repeticiones` : ""}.`;
   if(!prev) return `Primera sesión registrada. Buscá llegar a ${e.max} repeticiones en todas las series con ${nf(last.kg)} kg antes de subir el peso.`;
   const a=stats(last), b=stats(prev), pa=a.reps/a.n, pb=b.reps/b.n;   // por serie, igual que arriba
   if(a.kg > b.kg) return `Subiste el peso. Consolidá las repeticiones con ${nf(a.kg)} kg antes de subir de nuevo.`;
@@ -1103,7 +1119,7 @@ function editForm(s){
   const val = (name, orig) => String(editDraft[name] ?? orig).replace(/"/g, "&quot;");
   const rows = editList(s).map(e=>{
     const x = s.ex[e.id] || {sets:[]};
-    const sets = Array.from({length: Math.max(e.sets, x.sets.length)}, (_,i)=>
+    const sets = Array.from({length: Math.max(setsOf(e), x.sets.length)}, (_,i)=>
       `<input type="number" inputmode="numeric" min="0" autocomplete="off" name="r-${e.id}-${i}" value="${val(`r-${e.id}-${i}`, x.sets[i] ?? "")}" data-es="${e.id}" aria-label="${e.name}, serie ${i+1}">`).join("");
     return `<div class="edn">${e.name}</div><div class="edr">
       ${e.noWeight ? "" : `<input type="text" inputmode="decimal" autocomplete="off" name="kg-${e.id}" placeholder="ej. 20…" value="${val(`kg-${e.id}`, x.kg ? comma(x.kg) : "")}" data-ek="${e.id}" aria-label="${e.name}, peso en kg"><span class="u">kg ·</span>`}
